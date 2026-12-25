@@ -16,7 +16,7 @@ typst-editor-dioxus = { path = "crates/dioxus" }
 typst-editor-engine = { path = "crates/engine", version = "=0.1.0" }
 typst-editor-model = { path = "crates/model", version = "=0.1.0" }
 
-base64 = "0.22"
+base64 = "0.23"
 dioxus = { version = "0.7.9", default-features = false, features = [
     "document",
     "hooks",
