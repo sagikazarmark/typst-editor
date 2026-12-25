@@ -16,7 +16,7 @@ typst-editor-dioxus = { path = "crates/dioxus" }
 typst-editor-engine = { path = "crates/engine", version = "=0.1.0" }
 typst-editor-model = { path = "crates/model", version = "=0.1.0" }
 
-base64 = "0.22"
+base64 = "0.23"
 dioxus = { version = "0.7.9", default-features = false, features = [
     "document",
     "hooks",
@@ -35,6 +35,10 @@ typst-embed = { version = "0.11.0", default-features = false }
 typst-syntax = "=0.15.1"
 web-sys = "0.3"
 web-time = "1"
+
+[patch.crates-io]
+# Remove once citationberg releases typst/citationberg#44 (RUSTSEC-2026-0194 and -0195).
+citationberg = { git = "https://github.com/typst/citationberg", rev = "06a591e2f237d25e1dfdedac3f3d1494c496c52d" }
 
 [profile.dev.package."*"]
 opt-level = 2
