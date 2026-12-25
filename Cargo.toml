@@ -36,6 +36,10 @@ typst-syntax = "=0.15.1"
 web-sys = "0.3"
 web-time = "1"
 
+[patch.crates-io]
+# Remove once citationberg releases typst/citationberg#44 (RUSTSEC-2026-0194 and -0195).
+citationberg = { git = "https://github.com/typst/citationberg", rev = "06a591e2f237d25e1dfdedac3f3d1494c496c52d" }
+
 [profile.dev.package."*"]
 opt-level = 2
 
