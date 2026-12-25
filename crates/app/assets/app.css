@@ -1,0 +1,83 @@
+/* Typst Editor, the app: the window's shell around the editor's components (whose look and tokens
+   come with them, in typst-editor.css). The top bar takes the chrome set (--k-*). */
+
+html, body { margin: 0; height: 100%; }
+.topbar {
+  --ink: var(--k-ink); --ink-2: var(--k-ink-2); --line: var(--k-line);
+  --control: var(--k-control); --control-line: var(--k-control-line); --hover: var(--k-hover);
+  --on: var(--k-on); --on-line: var(--k-on-line); --on-ink: var(--k-on-ink);
+}
+
+.app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: var(--ground); }
+.toolbar.topbar { background: var(--k-bg); background-image: var(--k-texture); border-bottom-color: var(--k-line); }
+.toolbar .brand { margin-right: .5rem; color: var(--k-brand); }
+.doc-state { font-variant-numeric: tabular-nums; }
+.doc { display: flex; align-items: baseline; gap: .4rem; }
+.doc-name { font: inherit; font-weight: 600; color: var(--k-brand); border: 1px solid transparent; border-radius: var(--radius);
+  padding: .15rem .3rem; background: none; }
+.doc-name:hover, .doc-name:focus { border-color: var(--k-control-line); }
+.doc-state { font-size: 12px; color: var(--k-ink-2); white-space: nowrap; }
+.doc-state.edited { color: var(--warn); }
+
+.notice { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .4rem .75rem;
+  border-bottom: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--p-ink); }
+.notice.error { background: var(--bad-bg); border-color: var(--bad-line); }
+.notice-actions { display: flex; gap: .5rem; }
+.notice button { font: inherit; color: inherit; padding: .2rem .6rem; border: 1px solid var(--p-line); border-radius: var(--radius);
+  background: var(--p-paper); cursor: pointer; }
+.notice .notice-close { display: inline-flex; border: 0; background: none; }
+.loading { margin: auto; color: var(--ink-2); }
+
+.workspace { display: flex; flex: 1; min-height: 0; }
+.editor-pane { display: flex; width: 42%; min-width: 22rem; border-right: 1px solid var(--line); background: var(--p-paper); }
+.editor-pane.full { width: auto; flex: 1; border-right: none; }
+.editor-pane.full .rich { max-width: 50rem; margin: 0 auto; }
+.editor-pane.full .fields, .editor-pane.full .setup { max-width: 46rem; margin-left: auto; margin-right: auto; }
+.splitter { flex: none; width: 6px; margin: 0 -3px; z-index: 2; cursor: col-resize; position: relative; }
+.splitter:hover, .splitter.on, .splitter:focus-visible { background: var(--selection); }
+
+.save-menu { min-width: 15rem; }
+.help-menu { right: 0; left: auto; width: 22rem; }
+.help-text { margin: 0 .2rem .6rem; color: var(--ink-2); }
+.shortcuts { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: 0 .2rem; }
+.shortcuts dt, .shortcuts dd { margin: 0; }
+
+.app .toolbar.topbar { padding: .5rem .8rem; }
+.app .brand { font-weight: 650; letter-spacing: -.015em; margin-right: .25rem; }
+.app .doc-name { font-weight: 500; }
+.app .doc-name:hover, .app .doc-name:focus { border-color: var(--p-line); background: var(--p-paper); }
+/* Save: a quiet split button that turns primary while there are unsaved edits. */
+.app .doc-state { color: var(--k-ink-3); }
+.app .doc-state.edited { display: inline-flex; align-items: center; gap: .35rem; color: var(--k-ink-2); }
+.app .doc-state.edited::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--edited); }
+.app .notice button { border-color: var(--p-line); background: var(--p-paper); font-weight: 500;
+  box-shadow: 0 1px 2px rgba(23, 24, 28, .05); }
+.app .editor-pane { border-right-color: var(--k-line); }
+/* Narrow windows: the document's name identifies the window; the wordmark gives way so the bar stays one row. */
+@media (max-width: 1240px) { .app .brand { display: none; } }
+/* Save: one split button. The group draws the edge, so its two halves cannot come apart. */
+.app .toolbar .save-group { gap: 0; border-radius: var(--radius); background: var(--p-paper); box-shadow: inset 0 0 0 1px var(--p-line); }
+.app .toolbar .save-group > #save, .app .toolbar .save-group > #save-menu {
+  margin: 0; border: 0; background: transparent; color: var(--k-ink); }
+.app .toolbar .save-group > #save { border-radius: var(--radius) 0 0 var(--radius); padding: .25rem .7rem; }
+.app .toolbar .save-group > #save-menu { border-radius: 0 var(--radius) var(--radius) 0; min-width: 0; padding: .25rem .4rem;
+  box-shadow: inset 1px 0 0 var(--p-line); }
+.app .toolbar .save-group > #save:hover, .app .toolbar .save-group > #save-menu:hover,
+.app .toolbar .save-group > #save-menu.on { background: var(--k-hover); }
+/* While there are unsaved edits it is the primary action. */
+.app .topbar:has(.doc-state.edited) .save-group { background: var(--p-ink); box-shadow: none; }
+.app .topbar:has(.doc-state.edited) .save-group > #save,
+.app .topbar:has(.doc-state.edited) .save-group > #save-menu { color: var(--p-paper); }
+.app .topbar:has(.doc-state.edited) .save-group > #save-menu { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .22); }
+.app .topbar:has(.doc-state.edited) .save-group > #save:hover,
+.app .topbar:has(.doc-state.edited) .save-group > #save-menu:hover,
+.app .topbar:has(.doc-state.edited) .save-group > #save-menu.on { background: var(--ink-hover); }
+
+/* The preview: pages, with zoom and the status floating under them. */
+.preview { position: relative; flex: 1; display: flex; min-width: 0; }
+.preview .pages { padding-bottom: 5rem; }
+.preview .page .marker { scroll-margin-bottom: 5rem; }
+.toolbar.preview-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; flex-wrap: nowrap; gap: .15rem;
+  padding: .3rem .4rem; border: 0; border-radius: var(--radius-lg); background: var(--p-paper); box-shadow: var(--popover-shadow); }
+.toolbar.preview-bar .sep { margin: 0 .2rem; }
+.toolbar.preview-bar button.layout-status { margin-left: 0; }

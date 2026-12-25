@@ -1,0 +1,53 @@
+[package]
+name = "typst-editor-engine"
+version.workspace = true
+description = "Editor navigation and standalone project policy for a shared live Typst session."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["typst", "editor", "preview", "pdf"]
+categories = ["text-editors", "rendering"]
+publish.workspace = true
+
+[features]
+default = []
+# Typst's own fonts compiled into the binary (desktop; the web fetches them at startup).
+embedded-fonts = ["typst-embed/bundled-fonts"]
+# The operating system's installed fonts (desktop).
+system-fonts = ["typst-embed/system-fonts"]
+# Fetch the packages a document imports from Typst Universe (`universe_packages`): through
+# Typst's package cache natively, with the browser's fetch on the web.
+universe-packages = ["dep:typst-package-source"]
+
+[dependencies]
+base64 = { workspace = true }
+futures-channel = "0.3"
+thiserror = { workspace = true }
+time = { workspace = true }
+typst = { workspace = true }
+typst-embed = { workspace = true, features = ["pack", "pdf"] }
+# Match a recovery upload to the exact missing container.
+typst-pack = { version = "0.11.0", default-features = false }
+typst-session = { version = "0.11.0", default-features = false, features = ["driver", "geometry"] }
+web-time = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+typst-package-source = { version = "0.11.0", features = ["rustls-downloader"], optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+typst-package-source = { version = "0.11.0", features = ["browser"], optional = true }
+
+[dev-dependencies]
+futures-executor = "0.3"
+typst-assets = { version = "=0.15.1", features = ["fonts"] }
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
+
+[package.metadata.release]
+release = true

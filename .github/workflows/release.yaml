@@ -1,0 +1,164 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Reviewed workspace version (X.Y.Z, without v)
+        type: string
+        required: true
+      mode:
+        description: Verify only, bootstrap new crates, or use trusted publishing
+        type: choice
+        options: [verify, bootstrap, publish]
+        default: verify
+        required: true
+      record:
+        description: Independent release JSON for this commit (required for uploads and retries)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-release
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  CARGO_BUILD_JOBS: "3"
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+
+jobs:
+  verify:
+    name: Verify the reviewed main commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      record: ${{ steps.packages.outputs.record }}
+    steps:
+      - name: Require main and successful CI before publication
+        env:
+          MODE: ${{ inputs.mode }}
+          RECORD: ${{ inputs.record }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          if [[ "$MODE" != verify ]]; then
+            test "$GITHUB_REPOSITORY" = sagikazarmark/typst-editor
+            test -n "$RECORD"
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yaml/runs?event=push&branch=main&head_sha=$GITHUB_SHA&per_page=1" |
+              jq -e --arg sha "$GITHUB_SHA" '
+                .workflow_runs[0] | .head_sha == $sha and .conclusion == "success"'
+          fi
+
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - &devenv
+        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        with:
+          devenv-version: "2.4.0"
+
+      - &fonts
+        name: Prepare verified crate fonts
+        run: bash scripts/refresh-fonts.sh --ensure
+
+      - name: Rehearse coordinated publication without credentials
+        id: packages
+        env:
+          RELEASE_RECORD: ${{ inputs.record }}
+          RELEASE_MODE: ${{ inputs.mode }}
+        run: |
+          devenv shell -- python3 scripts/release-crates.py verify "$VERSION" > "$RUNNER_TEMP/release.json"
+          record=$(jq -ce . "$RUNNER_TEMP/release.json")
+          echo "record=$record" >> "$GITHUB_OUTPUT"
+          echo "Verified release: \`$record\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Retain the pre-upload record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: editor-release-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release.json
+          if-no-files-found: error
+
+  publish:
+    name: Publish verified crates
+    needs: verify
+    if: inputs.mode == 'bootstrap' || inputs.mode == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: crates
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_RECORD: ${{ needs.verify.outputs.record }}
+      RELEASE_MODE: ${{ inputs.mode }}
+    steps:
+      - *checkout
+      - *devenv
+      - *fonts
+
+      - name: Obtain a short-lived crates.io token
+        if: inputs.mode == 'publish'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      # A trusted publisher cannot be configured until the crate exists.
+      - name: Create the first versions with the temporary environment secret
+        if: inputs.mode == 'bootstrap'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_BOOTSTRAP_TOKEN }}
+        run: devenv shell -- python3 scripts/release-crates.py publish "$VERSION"
+
+      - name: Publish using the trusted publisher
+        if: inputs.mode == 'publish'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: devenv shell -- python3 scripts/release-crates.py publish "$VERSION"
+
+      - name: Match all registry checksums and downloads to the verified archives
+        run: devenv shell -- python3 scripts/release-crates.py check "$VERSION"
+
+  release:
+    name: Tag and create the GitHub release
+    needs: [verify, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - *checkout
+      - name: Create or confirm the annotated tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECORD: ${{ needs.verify.outputs.record }}
+        run: |
+          tag="v$VERSION"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -n "$RECORD"
+          if ! git show-ref --verify --quiet "refs/tags/$tag"; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$tag" "$GITHUB_SHA" -m "Release $tag" -m "$RECORD"
+            git -c credential.helper='!gh auth git-credential' push --no-follow-tags origin "refs/tags/$tag"
+          fi
+          test "$(git cat-file -t "refs/tags/$tag")" = tag
+          test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
+          test "$(git for-each-ref --format='%(body)' "refs/tags/$tag")" = "$RECORD"
+          if gh release view "$tag" --json isDraft,isPrerelease > "$RUNNER_TEMP/existing.json"; then
+            jq -e '.isDraft == false and .isPrerelease == false' "$RUNNER_TEMP/existing.json"
+          else
+            gh release create "$tag" --verify-tag --title "Typst editor $tag" --generate-notes
+          fi

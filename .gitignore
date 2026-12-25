@@ -1,0 +1,14 @@
+target/
+/dist
+node_modules/
+/.cloudflare/
+/.wrangler/
+/.dev.vars*
+/.devenv*
+/devenv.local.nix
+.direnv
+/public/fonts
+/crates/dioxus/assets/fonts/*.otf
+/crates/dioxus/assets/fonts/*.ttf
+/crates/dioxus/assets/ui-fonts/*.woff2
+e2e/test-results/

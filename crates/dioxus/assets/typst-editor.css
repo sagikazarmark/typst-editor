@@ -1,0 +1,557 @@
+/* Typst editing components. Every colour, face and radius is a token on .typst-editor (the class of
+   each EditorRoot): the paper set (--p-*) for the editor, popovers and panels, the chrome set (--k-*)
+   for a host's bars. Every rule is scoped to a root, so the host's page is left alone. */
+/* --- Tokens ------------------------------------------------------------------------------------ */
+/* The pages are registered plates on a quiet stock; the shell around them is contemporary: one grotesque
+   (Geist), ghost controls that show their edge on hover, soft layered depth, a periwinkle accent. */
+.typst-editor {
+  /* The editor supplies a comma-terminated list of private fallback names when present. */
+  --project-fonts: ;
+  --ui-font: "Geist", var(--project-fonts) system-ui, sans-serif;
+  --doc-font: "Libertinus Serif", var(--project-fonts) Georgia, serif;
+  --mono: "DejaVu Sans Mono", var(--project-fonts) ui-monospace, monospace;
+  --label-size: 12px;
+  --label-weight: 600;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  /* Paper: the editor, popovers, panels. */
+  --p-ink: #17181c;
+  --p-ink-2: #5a5d66;
+  --p-ink-3: #6c6f78;
+  --p-paper: #fff;
+  --p-bar: #fff;
+  --p-line: #dcdce2;
+  --p-line-soft: #ececf0;
+  --p-control: transparent;
+  --p-control-line: transparent;
+  --p-hover: #f0f0f4;
+  --p-on: #ebecfb;
+  --p-on-line: transparent;
+  --p-on-ink: #2f348f;
+  --p-panel: #f6f6f8;
+  --p-panel-line: transparent;
+  --p-tick: #b4b4bd;
+  --p-track: #ececf1;
+
+  /* Chrome: the top bar. */
+  --k-bg: #fbfbfc;
+  --k-texture: none;
+  --k-ink: #17181c;
+  --k-ink-2: #5a5d66;
+  --k-ink-3: #6c6f78;
+  --k-line: #e6e6eb;
+  --k-control: transparent;
+  --k-control-line: transparent;
+  --k-hover: #efeff3;
+  --k-on: #ebecfb;
+  --k-on-line: transparent;
+  --k-on-ink: #2f348f;
+  --k-brand: #17181c;
+
+  /* The stock the pages lie on drifts warm at one corner and green at the other. */
+  --ground: #f2f2f5;
+  --ground-texture: radial-gradient(ellipse at 0 0, #f7f4f4, transparent 55%), radial-gradient(ellipse at 100% 100%, #eef3f0, transparent 55%);
+  --page-shadow: 0 0 0 1px rgba(23, 24, 28, .06), 0 1px 2px rgba(23, 24, 28, .06), 0 10px 28px rgba(23, 24, 28, .07);
+  --page-gap: 3rem;
+  --popover-shadow: 0 0 0 1px rgba(23, 24, 28, .07), 0 4px 10px rgba(23, 24, 28, .06), 0 18px 44px rgba(23, 24, 28, .14);
+
+  --accent: #3d43a8;
+  --accent-strong: #2a2f86;
+  --link: #3d43a8;
+  --focus: #5b62d9;
+  --focus-glow: color-mix(in srgb, var(--focus) 18%, transparent);
+  --caret: #3d43a8;
+  --selection: rgba(120, 128, 235, .24);
+  /* Typst source: markup in ink, code in colour, the punctuation faint. */
+  --syn-comment: #6c6f78;
+  --syn-punct: #6c6f78;
+  --syn-keyword: #8a2f9e;
+  --syn-func: #3d43a8;
+  --syn-string: #2b7343;
+  --syn-number: #a04a12;
+  --syn-heading: #2a2f86;
+  --syn-markup: #7a5a0c;
+  --syn-raw: #5c4a1e;
+  --syn-ref: #1f6f8b;
+  --syn-math: #9c2f5f;
+  --code-bg: #f6f6f8;
+  --code-line: #e3e3e9;
+  --code-ink: #50535c;
+  --ok-bg: transparent;
+  --ok: #2f7a4f;
+  --warn-bg: #fdf6e3;
+  --warn-line: #f0e2b8;
+  --warn: #7a5a0c;
+  --bad-bg: #fdeeee;
+  --bad-line: #f4cfcf;
+  --bad: #b42318;
+  --edited: #d08a12;
+  --live: #3aa66a;
+  --ink-hover: #33353d;
+  --highlight: #fff3a3;
+  --styled: #f2eefc;
+}
+/* Working values: paper everywhere, chrome in the top bar, paper again in its popovers. */
+.typst-editor {
+  --ink: var(--p-ink); --ink-2: var(--p-ink-2); --ink-3: var(--p-ink-3); --line: var(--p-line);
+  --control: var(--p-control); --control-line: var(--p-control-line); --hover: var(--p-hover);
+  --on: var(--p-on); --on-line: var(--p-on-line); --on-ink: var(--p-on-ink);
+}
+:where(.typst-editor) .popover {
+  --ink: var(--p-ink); --ink-2: var(--p-ink-2); --ink-3: var(--p-ink-3); --line: var(--p-line);
+  --control: var(--p-control); --control-line: var(--p-control-line); --hover: var(--p-hover);
+  --on: var(--p-on); --on-line: var(--p-on-line); --on-ink: var(--p-on-ink);
+}
+
+/* --- Base ---------------------------------------------------------------------------------------- */
+/* Separate rules: the bundler's minifier drops a `:where()` selector listed with the bare root. */
+.typst-editor { box-sizing: border-box; }
+:where(.typst-editor) * { box-sizing: border-box; }
+.typst-editor { font: 14px/1.4 var(--ui-font); color: var(--ink); accent-color: var(--accent); }
+.typst-editor ::selection { background: var(--selection); }
+.typst-editor :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: var(--radius); }
+/* The writing surfaces show their caret, not a ring. */
+.typst-editor .rich:focus-visible, .typst-editor .source-text:focus-visible { outline: none; }
+.typst-editor * { scrollbar-color: var(--p-tick) transparent; }
+:where(.typst-editor) [hidden] { display: none !important; }
+:where(.typst-editor) .icon { display: block; flex: none; }
+
+:where(.typst-editor) .toolbar { display: flex; align-items: center; gap: .5rem; padding: .45rem .75rem; flex-wrap: wrap; row-gap: .35rem; flex: none;
+  color: var(--ink); background: var(--p-bar); border-bottom: 1px solid var(--line); }
+:where(.typst-editor) .toolbar button, :where(.typst-editor) .toolbar .button, :where(.typst-editor) .toolbar select,
+:where(.typst-editor) .dialog button, :where(.typst-editor) .dialog select { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; font: inherit;
+  color: inherit; padding: .25rem .65rem; min-height: 1.95rem; border: 1px solid var(--control-line); border-radius: var(--radius);
+  background: var(--control); cursor: pointer; }
+:where(.typst-editor) .toolbar select, :where(.typst-editor) .dialog select { display: inline-block; }
+:where(.typst-editor) .toolbar button:hover, :where(.typst-editor) .toolbar .button:hover, :where(.typst-editor) .dialog button:hover { background: var(--hover); }
+:where(.typst-editor) .toolbar button.on, :where(.typst-editor) .dialog button.on, :where(.typst-editor) .toolbar .segmented button.on { background: var(--on); border-color: var(--on-line); color: var(--on-ink); }
+:where(.typst-editor) .toolbar button:disabled, :where(.typst-editor) .dialog button:disabled { opacity: .45; cursor: default; }
+:where(.typst-editor) .toolbar .sep { width: 1px; height: 1.4rem; background: var(--line); }
+:where(.typst-editor) .toolbar .spacer { flex: 1; }
+:where(.typst-editor) .toolbar .zoom { display: inline-flex; align-items: center; justify-content: center; min-width: 3.2rem; }
+:where(.typst-editor) .zoom, :where(.typst-editor) .toolbar button.layout-status, :where(.typst-editor) .ruler, :where(.typst-editor) kbd { font-variant-numeric: tabular-nums; }
+:where(.typst-editor) .toolbar.formatbar { padding: .3rem .75rem; background: var(--p-bar); }
+:where(.typst-editor) .format { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem;
+  container: format / inline-size; flex: 1 1 auto; min-width: 0; position: relative; }
+/* A narrow bar keeps to one row by folding its less-used controls into More: first undo and redo
+   (and Link and Insert show as icons), then indent and outdent, then the lists. More shows what is
+   folded, in that order. Narrower still, the paragraph style shows short (H1 for Heading 1) and
+   Insert loses its arrow. */
+:where(.typst-editor) .format .fmt-more, :where(.typst-editor) .format .fmt-icon, :where(.typst-editor) .more-menu .more-group,
+:where(.typst-editor) .format .style-short { display: none; }
+:where(.typst-editor) .more-menu { left: auto; right: 0; min-width: 15rem; }
+:where(.typst-editor) .more-group + .more-group { margin: .3rem -.35rem 0; padding: .3rem .35rem 0; border-top: 1px solid var(--p-line-soft); }
+@container format (width < 40rem) {
+  :where(.typst-editor) .format .fmt-history, :where(.typst-editor) .format .fmt-label { display: none; }
+  :where(.typst-editor) .format .fmt-more, :where(.typst-editor) .more-menu .more-history { display: block; }
+  :where(.typst-editor) .format .fmt-icon { display: contents; }
+}
+@container format (width < 34rem) {
+  :where(.typst-editor) .format .fmt-indent { display: none; }
+  :where(.typst-editor) .more-menu .more-indent { display: block; }
+}
+@container format (width < 29rem) {
+  :where(.typst-editor) .format .fmt-lists { display: none; }
+  :where(.typst-editor) .more-menu .more-lists { display: block; }
+}
+@container format (width < 24rem) {
+  :where(.typst-editor) .format .style-long, :where(.typst-editor) .format .fmt-insert > button > svg { display: none; }
+  :where(.typst-editor) .format .style-short { display: inline; }
+}
+/* A bar sharing its toolbar can be narrower still: Underline folds, then Link. Link's popover
+   opens where its button was (the anchor stays, out of the row, as high as the bar). */
+@container format (width < 20.5rem) {
+  :where(.typst-editor) .format .fmt-underline { display: none; }
+  :where(.typst-editor) .more-menu .more-underline { display: block; }
+}
+@container format (width < 18.5rem) {
+  :where(.typst-editor) .format .fmt-link > button { display: none; }
+  :where(.typst-editor) .format .fmt-link { position: absolute; top: 0; bottom: 0; }
+  :where(.typst-editor) .more-menu .more-link { display: block; }
+  .typst-editor .toolbar .format > .menu-anchor > button, .typst-editor .toolbar .format > .segmented > button {
+    padding-left: .4rem; padding-right: .4rem; }
+}
+:where(.typst-editor) .segmented { display: inline-flex; }
+:where(.typst-editor) .toolbar .segmented button { border-radius: 0; margin-left: -1px; min-width: 2rem; justify-content: center; }
+:where(.typst-editor) .toolbar .segmented button:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+:where(.typst-editor) .toolbar .segmented button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+:where(.typst-editor) .toolbar .segmented button:only-child { border-radius: var(--radius); }
+
+:where(.typst-editor) .toolbar button.layout-status { border: 0; padding: .15rem .6rem; min-height: 0; border-radius: 999px; background: var(--ok-bg); color: var(--ok);
+  font-size: 12px; cursor: default; }
+:where(.typst-editor) .toolbar button.layout-status:disabled { opacity: 1; }
+:where(.typst-editor) .toolbar button.layout-status.failed { background: var(--bad-bg); color: var(--bad); cursor: pointer; }
+
+:where(.typst-editor) .source { flex: 1; display: flex; min-width: 0; }
+:where(.typst-editor) .gutter { margin: 0; padding: .9rem .5rem .9rem .8rem; overflow: hidden; text-align: right; color: var(--ink-3); background: var(--p-bar);
+  border-right: 1px solid var(--p-line-soft); font: 13px/19px var(--mono); user-select: none; }
+/* The textarea takes the input; its text is transparent over a highlighted copy laid out the same
+   way (same font, padding, tabs and wrapping), which follows its scrolling. The copy's extra room
+   at the end keeps it from stopping short of the textarea's scroll. Clip that extra room at the
+   editor edge so it cannot paint over diagnostics. Colour only: a weight or a slant would move the glyphs. */
+:where(.typst-editor) .source-body { position: relative; flex: 1; display: flex; min-width: 0; overflow: clip; background: var(--p-paper); }
+:where(.typst-editor) .source-hl, :where(.typst-editor) .source-text { padding: .9rem 1rem; font: 13px/19px var(--mono); font-variant-ligatures: none;
+  white-space: pre; overflow-wrap: normal; tab-size: 2; letter-spacing: normal; }
+:where(.typst-editor) .source-hl { position: absolute; inset: 0; margin: 0; padding-bottom: calc(.9rem + 100vh); overflow: hidden; pointer-events: none;
+  color: var(--ink); }
+:where(.typst-editor) .source:not(.wrap) .source-hl { padding-right: calc(1rem + 100vw); }
+:where(.typst-editor) .source-text { position: relative; flex: 1; width: 100%; border: 0; resize: none; outline: none; background: transparent;
+  color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--caret); }
+:where(.typst-editor) .source.wrap .source-hl, :where(.typst-editor) .source.wrap .source-text { white-space: pre-wrap; overflow-wrap: break-word; }
+:where(.typst-editor) .source-hl code { font: inherit; }
+:where(.typst-editor) .source-hl .typ-comment { color: var(--syn-comment); }
+:where(.typst-editor) .source-hl :is(.typ-punct, .typ-op, .typ-marker) { color: var(--syn-punct); }
+:where(.typst-editor) .source-hl :is(.typ-key, .typ-pol) { color: var(--syn-keyword); }
+:where(.typst-editor) .source-hl .typ-func { color: var(--syn-func); }
+:where(.typst-editor) .source-hl .typ-str { color: var(--syn-string); }
+:where(.typst-editor) .source-hl :is(.typ-num, .typ-escape) { color: var(--syn-number); }
+:where(.typst-editor) .source-hl :is(.typ-heading, .typ-term) { color: var(--syn-heading); }
+:where(.typst-editor) .source-hl :is(.typ-strong, .typ-emph) { color: var(--syn-markup); }
+:where(.typst-editor) .source-hl .typ-raw { color: var(--syn-raw); }
+:where(.typst-editor) .source-hl :is(.typ-link, .typ-label, .typ-ref) { color: var(--syn-ref); }
+:where(.typst-editor) .source-hl :is(.typ-math-delim, .typ-math-op, .typ-math-group) { color: var(--syn-math); }
+
+:where(.typst-editor) .pages { flex: 1; overflow: auto; padding: 1.25rem; display: flex; flex-direction: column; align-items: flex-start; gap: var(--page-gap);
+  background: var(--ground); background-image: var(--ground-texture); }
+/* Centred while they fit; wider pages scroll from their left edge. */
+:where(.typst-editor) .pages > .page, :where(.typst-editor) .pages > .ruler { margin-left: auto; margin-right: auto; }
+:where(.typst-editor) .pages.stale .page { opacity: .55; }
+:where(.typst-editor) .page { position: relative; flex: none; background: #fff; box-shadow: var(--page-shadow); cursor: default; user-select: none;
+  /* Off-screen pages skip style, layout and paint. */
+  content-visibility: auto; contain-intrinsic-size: auto 900px; }
+:where(.typst-editor) .page.editing { cursor: text; }
+:where(.typst-editor) .page > img { position: absolute; inset: 0; }
+:where(.typst-editor) .marker { position: absolute; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--caret); pointer-events: none;
+  transform-origin: 50% 80%; animation: marker-in .5s cubic-bezier(.16, 1, .3, 1); }
+/* Reveal the visual caret below the sticky ruler. */
+:where(.typst-editor) .ruler ~ .page .marker { scroll-margin-top: 30px; }
+@keyframes marker-in { from { transform: scaleY(2.2); opacity: 0; } to { transform: none; opacity: 1; } }
+:where(.typst-editor) .stale-note { margin: 0 auto; padding: .35rem .7rem; border-radius: var(--radius); background: var(--bad-bg); color: var(--bad); font-size: 13px; }
+:where(.typst-editor) .preview-problem { margin: 0 auto; display: grid; gap: .75rem; max-width: 100%; text-align: center; color: var(--ink-2); overflow-wrap: anywhere; }
+:where(.typst-editor) .preview-problem.empty { margin: auto; }
+:where(.typst-editor) .preview-problem strong { font-size: 16px; color: var(--ink); }
+:where(.typst-editor) .package-recovery { display: grid; gap: .75rem; }
+:where(.typst-editor) .package-recovery code { font: 13px var(--mono); color: var(--ink); }
+:where(.typst-editor) .package-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+:where(.typst-editor) .package-actions :is(button, label) { position: relative; padding: .4rem .7rem; font: inherit; font-weight: 500; color: var(--ink);
+  background: var(--p-paper); border: 1px solid var(--p-line); border-radius: var(--radius); cursor: pointer; }
+:where(.typst-editor) .package-actions :is(button, label):hover { background: var(--p-hover); }
+:where(.typst-editor) :is(.package-picker, .font-picker) input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+:where(.typst-editor) :is(.package-picker, .font-picker):focus-within { outline: 2px solid var(--focus); }
+:where(.typst-editor) :is(.package-error, .font-error) { color: var(--bad); }
+
+:where(.typst-editor) .diagnostics { margin: 0; padding: 0; max-height: 9rem; overflow: auto; list-style: none; background: var(--p-paper); color: var(--p-ink);
+  border-top: 1px solid var(--line); font-size: 13px; }
+:where(.typst-editor) .diagnostics li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; border-bottom: 1px solid var(--p-line-soft); }
+:where(.typst-editor) .diagnostics .diag { flex: 1; display: flex; flex-wrap: wrap; gap: .25rem .75rem; text-align: left; font: inherit; color: inherit;
+  padding: .3rem .75rem; border: 0; background: none; cursor: pointer; }
+:where(.typst-editor) .diagnostics .diag:hover { background: var(--p-hover); }
+:where(.typst-editor) .diagnostics .kind { font-weight: 600; }
+:where(.typst-editor) .diagnostics li.error .what, :where(.typst-editor) .diagnostics li.error .kind { color: var(--bad); }
+:where(.typst-editor) .diagnostics li.warning .what, :where(.typst-editor) .diagnostics li.warning .kind { color: var(--warn); }
+:where(.typst-editor) .diagnostics .where { font-family: var(--mono); color: var(--ink-2); }
+:where(.typst-editor) .diagnostics .hint { flex-basis: 100%; color: var(--ink-2); padding-left: 1rem; }
+:where(.typst-editor) .diagnostics .diag-fix, :where(.typst-editor) .link-button { font: inherit; font-size: 12px; color: inherit; margin-right: .75rem; padding: .1rem .5rem;
+  border: 1px solid var(--p-line); border-radius: var(--radius); background: var(--p-paper); cursor: pointer; }
+:where(.typst-editor) .font-picker { position: relative; }
+.typst-editor .diagnostics .font-picker:hover { background: var(--p-hover); }
+:where(.typst-editor) .font-error { order: 1; flex-basis: 100%; padding: 0 .75rem .3rem; overflow-wrap: anywhere; }
+
+/* --- The rich editor: one contenteditable root, one element per model line. -------------------- */
+:where(.typst-editor) .rich-scroll { flex: 1; overflow: auto; }
+:where(.typst-editor) .rich { min-height: 100%; padding: 1.5rem 2rem 40vh; outline: none; white-space: pre-wrap; overflow-wrap: break-word;
+  font: 16px/1.55 var(--doc-font); color: var(--p-ink); caret-color: var(--caret); }
+:where(.typst-editor) .rich .ln { margin: 0 0 .55em; padding-left: calc((var(--depth, 0) - var(--base, 0)) * 1.6em); }
+:where(.typst-editor) .rich h1.ln { font-size: 1.6em; margin: .8em 0 .4em; }
+:where(.typst-editor) .rich h2.ln { font-size: 1.3em; margin: .7em 0 .35em; }
+:where(.typst-editor) .rich h3.ln, :where(.typst-editor) .rich h4.ln, :where(.typst-editor) .rich h5.ln, :where(.typst-editor) .rich h6.ln { font-size: 1.1em; margin: .6em 0 .3em; }
+:where(.typst-editor) .rich h1.ln[data-number]:not([data-number=""])::before, :where(.typst-editor) .rich h2.ln[data-number]:not([data-number=""])::before,
+:where(.typst-editor) .rich h3.ln[data-number]:not([data-number=""])::before, :where(.typst-editor) .rich h4.ln[data-number]:not([data-number=""])::before,
+:where(.typst-editor) .rich h5.ln[data-number]:not([data-number=""])::before, :where(.typst-editor) .rich h6.ln[data-number]:not([data-number=""])::before {
+  content: attr(data-number) "\2002"; user-select: none; }
+:where(.typst-editor) .rich .item { position: relative; margin-bottom: .2em; padding-left: calc((var(--depth, 0) - var(--base, 0)) * 1.6em + 1.6em); }
+:where(.typst-editor) .rich .item::before { content: attr(data-marker); position: absolute; left: calc((var(--depth, 0) - var(--base, 0)) * 1.6em); width: 1.3em;
+  text-align: right; color: var(--p-ink-2); pointer-events: none; user-select: none; }
+:where(.typst-editor) .rich .item.term::before { position: static; font-weight: bold; margin-right: .4em; }
+:where(.typst-editor) .rich .phantom { color: var(--p-ink-3); }
+/* A new empty line's hint, while the caret is on it (floated, so the caret stays at its start). */
+:where(.typst-editor) .rich:focus .ln[data-caret][data-hint][data-len="0"]::before { content: attr(data-hint); float: left; height: 0;
+  color: var(--p-ink-3); pointer-events: none; user-select: none; }
+:where(.typst-editor) .rich .atom { display: flex; gap: .6em; align-items: baseline; margin: .4em 0 .7em; padding: .3em .6em; border-radius: var(--radius);
+  background: var(--code-bg); border: 1px dashed var(--code-line); font: 12.5px/1.5 var(--ui-font); color: var(--code-ink); cursor: default;
+  user-select: none; }
+:where(.typst-editor) .rich .atom-kind { flex: none; text-transform: uppercase; letter-spacing: .04em; font-size: 10.5px; color: var(--accent); }
+:where(.typst-editor) .rich .atom-src { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--mono); }
+:where(.typst-editor) .rich .atom[data-current] { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* What a selection takes besides its text, which the browser paints no selection on: whole atom lines and
+   containers (the shim marks them, `data-taken`), and inline code and chips in it (`data-sel`). The tint
+   goes over their own background; text inside a taken block is not tinted twice. While the shim holds
+   the selection (an end on an atom line), the browser's caret beside it is not the selection: hidden. */
+:where(.typst-editor) .rich [data-taken] { box-shadow: inset 0 0 0 100vmax var(--selection); }
+:where(.typst-editor) .rich [data-taken] ::selection { background: transparent; }
+:where(.typst-editor) .rich .ia[data-sel] { background-image: linear-gradient(var(--selection), var(--selection)); }
+:where(.typst-editor) .rich[data-held] { caret-color: transparent; }
+/* Allow for the indent, and scroll tracks that still don't fit inside the table itself. */
+:where(.typst-editor) .rich .table-grid { --grid-indent: calc((var(--depth, 0) - var(--base, 0)) * 1.6em);
+  display: grid; margin: 0 0 .9em var(--grid-indent); width: max-content; max-width: calc(100% - var(--grid-indent)); overflow-x: auto;
+  border-top: 1px solid var(--code-line); border-left: 1px solid var(--code-line); }
+:where(.typst-editor) .rich .table-grid.fill { width: auto; }
+/* The table's own line: a tab on top of its grid. */
+:where(.typst-editor) .rich .atom.table-tab { width: fit-content; margin: .7em 0 0; padding: .05em .6em; border: 1px solid var(--code-line); border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0; font-size: 11.5px; }
+:where(.typst-editor) .rich .atom.table-tab .atom-src { font: inherit; color: var(--p-ink-3); }
+:where(.typst-editor) .rich .cell { padding: .2em .55em; border-right: 1px solid var(--code-line); border-bottom: 1px solid var(--code-line); min-width: 3em; }
+:where(.typst-editor) .rich .cell.header { background: var(--code-bg); font-weight: 600; }
+:where(.typst-editor) .rich .cell .ln { margin: 0; }
+:where(.typst-editor) .rich .cell .ln + .ln { margin-top: .4em; }
+/* A grid in a container (`grid(..)`, `table(..)`): its cells in its columns. A layout grid has no rules in
+   Typst: its cells show by faint dashed edges. A code argument in a cell is framed by the cell. */
+:where(.typst-editor) .rich .table-grid.layout { margin-top: .2em; }
+:where(.typst-editor) .rich .table-grid.plain { border-color: var(--p-line-soft); border-style: dashed; }
+:where(.typst-editor) .rich .table-grid.plain > .cell { border-color: var(--p-line-soft); border-style: dashed; }
+:where(.typst-editor) .rich .table-grid.layout > .cell { min-width: 0; }
+:where(.typst-editor) .rich .cell > .hole.arg { margin: 0; padding: 0; border: 0; }
+:where(.typst-editor) .rich .cell > .hole.arg > .ia { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; vertical-align: bottom; }
+:where(.typst-editor) .rich .cell > * + .hole.arg, :where(.typst-editor) .rich .cell > .hole.arg + * { margin-top: .4em; }
+:where(.typst-editor) .rich .cell > .table-grid { --grid-indent: 0px; margin: .2em 0; width: auto; }
+:where(.typst-editor) .rich .strong { font-weight: bold; }
+:where(.typst-editor) .rich .emph { font-style: italic; }
+:where(.typst-editor) .rich .underline { text-decoration: underline; }
+:where(.typst-editor) .rich .overline { text-decoration: overline; }
+:where(.typst-editor) .rich .strike { text-decoration: line-through; }
+:where(.typst-editor) .rich .highlight { background: var(--highlight); }
+:where(.typst-editor) .rich .sub { vertical-align: sub; font-size: .75em; }
+:where(.typst-editor) .rich .super { vertical-align: super; font-size: .75em; }
+:where(.typst-editor) .rich .smallcaps { font-variant: small-caps; }
+:where(.typst-editor) .rich .footnote { font-size: .85em; color: var(--p-ink-2); }
+:where(.typst-editor) .rich .footnote::before { content: "["; } :where(.typst-editor) .rich .footnote::after { content: "]"; }
+:where(.typst-editor) .rich .link-text { color: var(--link); text-decoration: underline; text-underline-offset: .15em; }
+:where(.typst-editor) .rich .styled { background: var(--styled); }
+:where(.typst-editor) .rich .ia { padding: 0 .2em; border-radius: 3px; background: var(--code-bg); font: .82em var(--mono); color: var(--code-ink); user-select: none; }
+:where(.typst-editor) .rich .ia-math { font-family: "New Computer Modern Math", var(--project-fonts) serif; font-style: italic; font-size: .95em; }
+:where(.typst-editor) .rich .ia-ref, :where(.typst-editor) .rich .ia-link { color: var(--link); }
+:where(.typst-editor) .rich .ia-label { color: var(--warn); background: var(--warn-bg); }
+:where(.typst-editor) .rich .ia-comment { color: var(--p-ink-3); background: none; }
+:where(.typst-editor) .rich .ia-break { color: var(--p-ink-3); background: none; }
+/* Code the host names (a form field): a chip with its name. On a line of its own it reads as the line's text.
+   A chip never wraps: in a narrow line it is cut with an ellipsis (its title has the whole of it). The overflow
+   moves an inline block's baseline to its bottom edge, so `text-bottom` puts it back beside the text. */
+:where(.typst-editor) .rich .ia-chip { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; vertical-align: text-bottom; padding: 0 .45em; border-radius: 999px; font: 500 .82em var(--ui-font); color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--p-paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, var(--p-paper)); }
+/* Code with chips for the parts the host names: one row, the code cut short to keep its chips on it. */
+:where(.typst-editor) .rich .ia.with-parts { display: inline-flex; align-items: baseline; max-width: 100%; vertical-align: bottom; }
+:where(.typst-editor) .rich .ia.with-parts > .ia-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where(.typst-editor) .rich .ia > .ia-part { flex: none; margin-left: .4em; font-size: 1em; vertical-align: baseline; }
+:where(.typst-editor) .rich .atom.chip-line { display: block; margin: 0 0 .55em; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+/* Layout lines (space, a rule, a comment): faint, with the page's flow still readable. */
+:where(.typst-editor) .rich .atom.quiet { display: flex; align-items: center; gap: .6em; margin: .1em 0 .4em; padding: 0; background: none;
+  font: 11px/1.4 var(--ui-font); color: var(--p-ink-3); }
+:where(.typst-editor) .rich .atom.quiet .quiet-text { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where(.typst-editor) .rich .atom.quiet.space::after, :where(.typst-editor) .rich .atom.quiet.break::after { content: ""; flex: 1; border-top: 1px dashed var(--p-line); }
+:where(.typst-editor) .rich .atom.quiet.rule::after { content: ""; flex: 1; border-top: 1px solid var(--p-ink-3); }
+:where(.typst-editor) .rich .atom.quiet.comment { font-style: italic; }
+/* A block's content arguments (a caption, a template's `title: [..]`): labelled sections. */
+:where(.typst-editor) .rich .hole { border-left: 2px solid var(--p-line-soft); padding-left: .7em; margin-bottom: .7em; }
+:where(.typst-editor) .rich .hole[data-name]:not([data-name=""])::before { content: attr(data-name); display: block; margin-bottom: .15em;
+  font: 10.5px/1.4 var(--ui-font); letter-spacing: .04em; text-transform: uppercase; color: var(--accent); user-select: none; }
+:where(.typst-editor) .rich .hole > .ln:last-child { margin-bottom: 0; }
+/* A container's code arguments, between its sections: quiet atoms, not editable here. */
+:where(.typst-editor) .rich .hole.arg { cursor: default; user-select: none; }
+:where(.typst-editor) .rich .ia-note { font: 500 .82em var(--ui-font); color: var(--p-ink-2); }
+
+/* The document's setup, folded into one row. */
+:where(.typst-editor) .setup { display: flex; align-items: center; gap: .6rem; margin: 1rem 2rem 0; padding: .45rem .7rem; border: 1px solid var(--p-panel-line);
+  border-radius: var(--radius-lg); background: var(--p-panel); color: var(--p-ink); font: 13px/1.4 var(--ui-font); }
+:where(.typst-editor) .setup-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+:where(.typst-editor) .setup-title { font-weight: var(--label-weight); font-size: var(--label-size); }
+:where(.typst-editor) .setup-summary { color: var(--p-ink-2); }
+:where(.typst-editor) .setup button { font: inherit; color: inherit; padding: .2rem .6rem; border: 1px solid var(--p-line); border-radius: var(--radius);
+  background: var(--p-paper); cursor: pointer; }
+:where(.typst-editor) .setup button:hover { background: var(--p-hover); }
+
+/* The template's fields. */
+:where(.typst-editor) .fields { margin: 1rem 2rem 0; padding: .5rem .8rem; border: 1px solid var(--p-panel-line); border-radius: var(--radius-lg); background: var(--p-panel);
+  color: var(--p-ink); font: 13px/1.4 var(--ui-font); }
+:where(.typst-editor) .fields summary { cursor: pointer; color: var(--accent); font-weight: var(--label-weight); }
+:where(.typst-editor) .field-grid { display: grid; grid-template-columns: fit-content(35%) minmax(0, 1fr); align-items: center;
+  min-width: 0; gap: .35rem .8rem; margin-top: .5rem; }
+:where(.typst-editor) .field { display: contents; }
+:where(.typst-editor) .field-grid label { color: var(--p-ink-2); overflow-wrap: anywhere; }
+:where(.typst-editor) .field-grid > .field > label { align-self: start; padding-top: .3rem; }
+:where(.typst-editor) .field-grid :is(input[type="text"], input[type="number"], input[type="date"], select, textarea) { font: inherit; color: inherit; padding: .25rem .4rem; border: 1px solid var(--p-line);
+  min-width: 0; width: 100%; border-radius: var(--radius); background: var(--p-paper); }
+:where(.typst-editor) .field-grid input[type="checkbox"] { justify-self: start; }
+:where(.typst-editor) .field-code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--mono); color: var(--p-ink-3); }
+:where(.typst-editor) .in-source { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: center; min-width: 0; }
+:where(.typst-editor) .in-source .link-button { margin-right: 0; }
+:where(.typst-editor) :is(.list-field, .record) { display: flex; flex-direction: column; gap: .35rem; align-items: stretch; min-width: 0; }
+:where(.typst-editor) .list-entry { display: flex; gap: .35rem; align-items: flex-start; }
+:where(.typst-editor) .list-entry > :is(input, .record, .list-field, .in-source) { flex: 1; }
+:where(.typst-editor) .list-entry > .record { padding: .4rem .5rem; border: 1px solid var(--p-line-soft); border-radius: var(--radius); background: var(--p-paper); }
+:where(.typst-editor) .record-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; align-items: center; gap: .35rem; }
+:where(.typst-editor) .record-row > .list-remove { grid-area: 1 / 3; }
+:where(.typst-editor) .record-row > :is(.in-source, .record, .list-field) { grid-area: 2 / 1 / 3 / -1; }
+:where(.typst-editor) .record-row:has(> :is(.in-source, .record, .list-field)) > .record-key { grid-column: 1 / 3; }
+:where(.typst-editor) .key-add { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+:where(.typst-editor) .key-add :is(input, select) { flex: 1 1 6rem; }
+:where(.typst-editor) .key-error { grid-area: 3 / 1 / 4 / -1; color: var(--bad); }
+:where(.typst-editor) .list-remove, :where(.typst-editor) .list-add { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; font: inherit;
+  border: 1px solid var(--p-line); border-radius: var(--radius); background: var(--p-control); cursor: pointer; }
+:where(.typst-editor) .list-remove { flex: none; width: 1.7rem; height: 1.7rem; padding: 0; color: var(--p-ink-2); }
+:where(.typst-editor) .list-remove:hover { background: var(--bad-bg); color: var(--bad); }
+:where(.typst-editor) .list-add { align-self: flex-start; padding: .15rem .6rem .15rem .4rem; color: var(--accent); }
+:where(.typst-editor) .list-add:hover { background: var(--p-hover); }
+
+/* --- Popovers ---------------------------------------------------------------------------------- */
+:where(.typst-editor) .menu-anchor { position: relative; }
+:where(.typst-editor) .popover { position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; min-width: 13rem; padding: .5rem; color: var(--ink);
+  background: var(--p-paper); border: 1px solid var(--p-line); border-radius: var(--radius-lg); box-shadow: var(--popover-shadow);
+  font: 13px/1.4 var(--ui-font); }
+:where(.typst-editor) .menu-heading { margin: .1rem .2rem .35rem; color: var(--accent); font-weight: var(--label-weight); font-size: var(--label-size); }
+:where(.typst-editor) .menu-sep { height: 1px; background: var(--p-line-soft); margin: .4rem 0; }
+:where(.typst-editor) .menu-check { display: block; margin: 0 .2rem .3rem; color: var(--ink-2); }
+:where(.typst-editor) .toolbar .menu-item { display: block; width: 100%; text-align: left; border: none; background: none; padding: .3rem .4rem; border-radius: var(--radius);
+  cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
+:where(.typst-editor) .toolbar .menu-item:hover { background: var(--hover); }
+:where(.typst-editor) .style-menu { min-width: 15rem; }
+:where(.typst-editor) .toolbar .style-item { display: flex; justify-content: space-between; gap: 1rem; }
+:where(.typst-editor) .style-item .keys { color: var(--ink-2); font-size: 12px; }
+:where(.typst-editor) .toolbar .style-item.on { background: var(--on); color: var(--on-ink); }
+:where(.typst-editor) .toolbar .style-item.on .keys { color: inherit; opacity: .8; }
+:where(.typst-editor) .grid-picker { display: grid; grid-template-columns: repeat(8, 20px); gap: 4px; margin: 0 .2rem .6rem; }
+:where(.typst-editor) .toolbar .grid-picker button { width: 20px; height: 20px; min-height: 0; padding: 0; border: 1px solid var(--line); border-radius: 2px; background: var(--p-paper); }
+:where(.typst-editor) .toolbar .grid-picker button.on { background: var(--on); border-color: var(--on-line); }
+:where(.typst-editor) .link-menu { display: flex; gap: .4rem; align-items: center; }
+:where(.typst-editor) .link-menu label { color: var(--ink-2); white-space: nowrap; }
+:where(.typst-editor) .link-menu input { width: 18rem; flex: 1 1 auto; min-width: 6rem; font: inherit; color: inherit; padding: .25rem .4rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--p-paper); }
+:where(.typst-editor) kbd { font: 12px var(--mono); }
+:where(.typst-editor) .table-ops .group-label { align-self: center; margin-right: .4rem; color: var(--ink-2); font-size: 12px; }
+
+/* Document settings. */
+:where(.typst-editor) .popover.settings { width: 23rem; }
+:where(.typst-editor) .settings-note { margin: 0 .2rem .5rem; color: var(--ink-2); font-size: 12px; }
+:where(.typst-editor) .settings-grid { display: grid; grid-template-columns: 8.5rem 1fr; gap: .35rem .6rem; align-items: center; margin: 0 .2rem .7rem; }
+:where(.typst-editor) .settings-grid label { color: var(--ink-2); }
+:where(.typst-editor) .settings-grid input[type="text"], :where(.typst-editor) .settings-grid input[type="number"], :where(.typst-editor) .settings-grid select, :where(.typst-editor) .toolbar .settings-grid select {
+  font: inherit; color: inherit; min-height: 0; padding: .2rem .4rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--p-paper); min-width: 0; }
+:where(.typst-editor) .settings-grid input[type="checkbox"] { justify-self: start; }
+:where(.typst-editor) .margins { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
+:where(.typst-editor) .margins input { width: 100%; }
+:where(.typst-editor) .margin-side { display: grid; grid-template-columns: 3.2rem 1fr; gap: .2rem .4rem; align-items: center; }
+:where(.typst-editor) .settings-grid .margin-side label { color: var(--ink-2); font-size: 12px; }
+:where(.typst-editor) .field-error { grid-column: 2; margin: -.15rem 0 .2rem; color: var(--bad); font-size: 12px; }
+:where(.typst-editor) .margin-side .field-error { grid-column: 1 / -1; }
+
+/* The ruler over the pages. */
+:where(.typst-editor) .ruler { position: sticky; top: -1.25rem; z-index: 5; flex: none; height: 22px; margin-bottom: -.6rem; background: var(--p-paper);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18); font: 11px/1 var(--ui-font); color: var(--p-ink-2); user-select: none;
+  background-image: repeating-linear-gradient(to right, var(--p-tick) 0 1px, transparent 1px calc(var(--cm) / 2));
+  background-size: 100% 5px; background-repeat: no-repeat; background-position: 0 100%; }
+:where(.typst-editor) .ruler-num { position: absolute; top: 3px; transform: translateX(-50%); }
+:where(.typst-editor) .ruler-margin { position: absolute; top: 0; bottom: 0; background: var(--selection); opacity: .7; }
+:where(.typst-editor) .ruler-handle { position: absolute; top: 0; bottom: 0; width: 9px; margin-left: -4.5px; cursor: ew-resize; }
+:where(.typst-editor) .ruler-handle::after { content: ""; position: absolute; left: 1px; bottom: 0; border: 3.5px solid transparent; border-bottom: 7px solid var(--accent); }
+:where(.typst-editor) .ruler-handle:hover::after { border-bottom-color: var(--accent-strong); }
+/* Catches the pointer anywhere while dragging (a ruler handle, a host's splitter). */
+:where(.typst-editor) .drag-overlay { position: fixed; inset: 0; z-index: 50; cursor: ew-resize; }
+:where(.typst-editor) .ruler-tip { position: absolute; top: 24px; transform: translateX(-50%); padding: 2px 5px; border-radius: 3px; background: var(--p-ink); color: var(--p-paper);
+  white-space: nowrap; }
+
+/* Editing on the page. */
+:where(.typst-editor) .page-input { position: fixed; left: -100px; top: 0; width: 1px; height: 1px; opacity: 0; }
+:where(.typst-editor) .page-caret { position: absolute; width: 1.5px; margin-left: -.75px; background: var(--caret); pointer-events: none; animation: blink 1.06s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+:where(.typst-editor) .page-selection { position: absolute; background: var(--selection); pointer-events: none; }
+
+.typst-editor .toolbar { gap: .25rem; padding: .4rem .7rem; }
+.typst-editor .toolbar.formatbar { padding: .3rem .7rem; }
+.typst-editor .toolbar .sep { height: 1.1rem; margin: 0 .35rem; background: var(--line); }
+/* Ghost controls: the edge shows on hover, the state as a tint. */
+.typst-editor .toolbar button, .typst-editor .toolbar .button, .typst-editor .dialog button { min-height: 2rem; padding: .25rem .6rem; font-weight: 500;
+  transition: background-color .12s ease-out, color .12s ease-out, box-shadow .12s ease-out; }
+/* The table size picker keeps its square cells (not the ghost controls' height and padding), and
+   its focus ring stays in the gap instead of over the next cell. */
+.typst-editor .toolbar .grid-picker button { min-height: 0; padding: 0; border-radius: 3px; }
+.typst-editor .toolbar .grid-picker button:focus-visible { outline-offset: 0; border-radius: 3px; }
+/* The size taken: a clear accent tint with an accent edge, not the faint tint of a pressed button. */
+.typst-editor .toolbar .grid-picker button.on { background: color-mix(in srgb, var(--accent) 20%, var(--p-paper));
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--p-paper)); }
+.typst-editor .toolbar .segmented { gap: 1px; }
+.typst-editor .toolbar .segmented button, .typst-editor .toolbar .segmented button:first-child,
+.typst-editor .toolbar .segmented button:last-child { margin-left: 0; border-radius: var(--radius); min-width: 2rem; }
+.typst-editor .toolbar select, .typst-editor .dialog select { border-color: var(--p-line); background: var(--p-paper); }
+/* The view switch: a track with a raised thumb. */
+.typst-editor .toolbar .view-switch { padding: 2px; border-radius: 8px; background: var(--p-track); }
+.typst-editor .toolbar .view-switch button { min-height: 1.75rem; padding: .15rem .75rem; color: var(--k-ink-2); }
+.typst-editor .toolbar .view-switch button:hover { background: transparent; color: var(--k-ink); }
+.typst-editor .toolbar .view-switch button.on { background: var(--p-paper); color: var(--k-ink);
+  box-shadow: 0 0 0 1px rgba(23, 24, 28, .06), 0 1px 3px rgba(23, 24, 28, .12); }
+/* Status: a dot and a few words. */
+.typst-editor .toolbar button.layout-status { display: inline-flex; gap: .4rem; padding: .2rem .55rem; border-radius: 999px; font-weight: 500; color: var(--p-ink-2); }
+.typst-editor .toolbar button.layout-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
+.typst-editor .toolbar button.layout-status.failed { background: var(--bad-bg); color: var(--bad); }
+.typst-editor .toolbar button.layout-status.failed::before { background: var(--bad); }
+/* Busy (packages downloading): a neutral dot that pulses, not an error. */
+.typst-editor .toolbar button.layout-status.busy { background: var(--k-hover); color: var(--k-ink-2); }
+.typst-editor .toolbar button.layout-status.busy::before { background: var(--k-ink-2); }
+.typst-editor .toolbar .zoom { color: var(--k-ink-2); font-size: 13px; }
+
+.typst-editor .popover { border: 0; padding: .35rem; }
+.typst-editor .toolbar .menu-item { padding: .4rem .55rem; border-radius: var(--radius); font-weight: 450; }
+.typst-editor .menu-heading { margin: .35rem .55rem .3rem; color: var(--p-ink-3); font-size: 12px; font-weight: 500; }
+.typst-editor .menu-sep { margin: .3rem -.35rem; }
+.typst-editor .settings-grid input[type="text"], .typst-editor .settings-grid input[type="number"], .typst-editor .settings-grid select,
+.typst-editor .link-menu input, .typst-editor .field-grid :is(input[type="text"], input[type="number"], input[type="date"], select, textarea) {
+  padding: .3rem .5rem; border-color: var(--p-line); }
+.typst-editor .settings-grid input:focus, .typst-editor .link-menu input:focus, .typst-editor .field-grid input:focus,
+.typst-editor .field-grid textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus-glow); }
+.typst-editor .field-grid input:invalid { border-color: var(--bad); }
+.typst-editor .setup button, .typst-editor .diagnostics .diag-fix, .typst-editor .link-button,
+.typst-editor .list-add, .typst-editor .list-remove { border-color: var(--p-line); background: var(--p-paper); font-weight: 500;
+  box-shadow: 0 1px 2px rgba(23, 24, 28, .05); }
+
+.typst-editor .setup, .typst-editor .fields { border: 0; }
+.typst-editor .setup { padding: .6rem .6rem .6rem .9rem; }
+.typst-editor .setup-summary { font-size: 12.5px; }
+.typst-editor .fields summary { color: var(--p-ink); }
+.typst-editor .rich .atom { border: 1px solid var(--code-line); }
+.typst-editor .rich .atom.chip-line, .typst-editor .rich .atom.quiet { border: 0; }
+.typst-editor .rich .atom-kind, .typst-editor .rich .hole[data-name]:not([data-name=""])::before {
+  text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 600; }
+.typst-editor .diagnostics { border-top-color: var(--k-line); }
+/* Registration: crop marks outside each page's corners, drawn by the page's own border image so the
+   paint containment that skips off-screen pages does not clip them. */
+.typst-editor .page { border: 0 solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42' fill='none' stroke='%239a9aa3' stroke-width='1'%3E%3Cpath d='M0 13.5h9M13.5 0v9M33 13.5h9M28.5 0v9M0 28.5h9M13.5 33v9M33 28.5h9M28.5 33v9'/%3E%3C/svg%3E") 14 / 14px / 14px; }
+.typst-editor .ruler { margin-bottom: 0; border-radius: var(--radius); box-shadow: 0 0 0 1px rgba(23, 24, 28, .06), 0 1px 2px rgba(23, 24, 28, .06); }
+.typst-editor .stale-note { border-radius: 999px; padding: .35rem .9rem; }
+
+/* Document settings: a dialog over the editor. */
+:where(.typst-editor) .dialog-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(23, 24, 28, .3); }
+:where(.typst-editor) .popover.settings.dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 61;
+  width: min(34rem, calc(100vw - 2rem)); max-height: min(46rem, calc(100vh - 3rem)); overflow: auto; padding: 0 1.4rem 1.2rem;
+  border-radius: calc(var(--radius-lg) + 2px); font-size: 13.5px; }
+:where(.typst-editor) .dialog-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+  margin: 0 -1.4rem .25rem; padding: 1.1rem 1.4rem .7rem; background: var(--p-paper); }
+:where(.typst-editor) .dialog-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+:where(.typst-editor) .dialog .dialog-close { min-height: 0; padding: .3rem; border: 0; background: none; color: var(--ink-2); }
+:where(.typst-editor) .dialog .dialog-close:hover { background: var(--hover); color: var(--ink); }
+:where(.typst-editor) .dialog .settings-note { margin: 0 0 .75rem; }
+:where(.typst-editor) .dialog .menu-heading { margin: 1rem 0 .55rem; padding-top: .9rem; border-top: 1px solid var(--p-line-soft); color: var(--ink);
+  font-size: 13.5px; font-weight: 600; text-transform: none; letter-spacing: 0; font-family: var(--ui-font); }
+:where(.typst-editor) .dialog .dialog-head + .menu-heading, :where(.typst-editor) .dialog .settings-note + .menu-heading { margin-top: .25rem; padding-top: 0; border-top: 0; }
+:where(.typst-editor) .dialog .settings-grid { grid-template-columns: 10rem 1fr; gap: .5rem .75rem; margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :where(.typst-editor) .dialog-backdrop { animation: fade-in .16s ease-out; }
+  :where(.typst-editor) .popover.settings.dialog { animation: dialog-in .22s cubic-bezier(.16, 1, .3, 1); }
+  :where(.typst-editor) .toolbar button.layout-status.busy::before { animation: pulse 1.2s ease-in-out infinite; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pulse { 50% { opacity: .25; } }
+@keyframes dialog-in { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { :where(.typst-editor) .marker { animation: none; } }

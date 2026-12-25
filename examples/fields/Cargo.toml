@@ -1,0 +1,32 @@
+[package]
+name = "typst-editor-example-fields"
+version = "0.0.0"
+description = "Two Typst fields in one form, and a preview of either: typst-editor-dioxus embedded."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+default = ["web"]
+web = ["dioxus/web", "dioxus/launch"]
+desktop = [
+    "dioxus/desktop",
+    "dioxus/launch",
+    "typst-editor-dioxus/embedded-fonts",
+    "typst-editor-dioxus/system-fonts",
+]
+
+[dependencies]
+typst-editor-dioxus = { workspace = true }
+
+dioxus = { workspace = true, features = ["asset"] }
+# As a host may have it from another dependency (typstform: jsonschema): numbers sent to the
+# editor's shim must survive it.
+serde_json = { workspace = true, features = ["arbitrary_precision"] }
+# `Location`: dioxus-web 0.7.10 needs it but only enables it with `devtools`. On every target:
+# the `web` feature builds dioxus-web natively too (`cargo clippy`, `cargo test`).
+web-sys = { workspace = true, features = ["Location"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,15 @@
+[application]
+name = "typst-editor"
+default_platform = "web"
+
+[web.app]
+title = "Typst Editor"
+
+[web.watcher]
+watch_path = ["src", "assets"]
+
+[bundle]
+identifier = "dev.sagikazarmark.typst-editor"
+publisher = "Typst Editor"
+category = "Productivity"
+short_description = "A WYSIWYG editor for Typst."

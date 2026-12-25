@@ -1,0 +1,7 @@
+# Preserve upstream bytes, including the space at the end of OFL line 21.
+crates/dioxus/assets/fonts/NotoEmoji-OFL.txt -text whitespace=-blank-at-eol
+crates/dioxus/assets/fonts/Font-Licenses.txt -text
+crates/dioxus/assets/fonts/*.otf binary
+crates/dioxus/assets/fonts/*.ttf binary
+crates/dioxus/assets/fonts/*.xz binary
+crates/dioxus/assets/ui-fonts/*.woff2 binary

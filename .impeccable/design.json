@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: Typst Editor",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "Registration Ink", "canonical": "#17181c", "tonalRamp": ["#17181c", "#2b2d33", "#33353d", "#5a5d66", "#6c6f78", "#9a9aa3", "#dcdce2", "#f0f0f4"] },
+      "ink-secondary": { "role": "neutral", "displayName": "Secondary Ink", "canonical": "#5a5d66" },
+      "ink-tertiary": { "role": "neutral", "displayName": "Tertiary Ink", "canonical": "#6c6f78" },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff" },
+      "chrome-bg": { "role": "neutral", "displayName": "Chrome", "canonical": "#fbfbfc" },
+      "chrome-line": { "role": "neutral", "displayName": "Chrome Hairline", "canonical": "#e6e6eb" },
+      "chrome-hover": { "role": "neutral", "displayName": "Chrome Hover", "canonical": "#efeff3" },
+      "line": { "role": "neutral", "displayName": "Line", "canonical": "#dcdce2" },
+      "line-soft": { "role": "neutral", "displayName": "Soft Line", "canonical": "#ececf0" },
+      "hover": { "role": "neutral", "displayName": "Hover Tint", "canonical": "#f0f0f4" },
+      "panel": { "role": "neutral", "displayName": "Panel", "canonical": "#f6f6f8" },
+      "ground": { "role": "neutral", "displayName": "Stock", "canonical": "#f2f2f5" },
+      "ground-warm": { "role": "neutral", "displayName": "Stock, Warm Drift", "canonical": "#f7f4f4" },
+      "ground-green": { "role": "neutral", "displayName": "Stock, Green Drift", "canonical": "#eef3f0" },
+      "periwinkle": { "role": "primary", "displayName": "Plate Periwinkle", "canonical": "#3d43a8", "tonalRamp": ["#1d2063", "#2a2f86", "#2f348f", "#3d43a8", "#5b62d9", "#7880eb", "#c9ccf5", "#ebecfb"] },
+      "periwinkle-deep": { "role": "primary", "displayName": "Deep Periwinkle", "canonical": "#2a2f86" },
+      "periwinkle-focus": { "role": "primary", "displayName": "Focus Periwinkle", "canonical": "#5b62d9" },
+      "on-tint": { "role": "primary", "displayName": "Periwinkle Wash", "canonical": "#ebecfb" },
+      "on-ink": { "role": "primary", "displayName": "Periwinkle Ink", "canonical": "#2f348f" },
+      "code-bg": { "role": "neutral", "displayName": "Code Tint", "canonical": "#f6f6f8" },
+      "code-line": { "role": "neutral", "displayName": "Code Line", "canonical": "#e3e3e9" },
+      "code-ink": { "role": "neutral", "displayName": "Code Ink", "canonical": "#50535c" },
+      "warn-bg": { "role": "neutral", "displayName": "Warning Wash", "canonical": "#fdf6e3" },
+      "warn-line": { "role": "neutral", "displayName": "Warning Line", "canonical": "#f0e2b8" },
+      "warn": { "role": "neutral", "displayName": "Warning Ink", "canonical": "#7a5a0c" },
+      "bad-bg": { "role": "neutral", "displayName": "Error Wash", "canonical": "#fdeeee" },
+      "bad-line": { "role": "neutral", "displayName": "Error Line", "canonical": "#f4cfcf" },
+      "bad": { "role": "neutral", "displayName": "Error Red", "canonical": "#b42318", "tonalRamp": ["#5c120c", "#8a1b12", "#b42318", "#d1453a", "#e7837b", "#f4cfcf", "#f9e1e1", "#fdeeee"] },
+      "edited": { "role": "neutral", "displayName": "Edited Amber", "canonical": "#d08a12" },
+      "live": { "role": "neutral", "displayName": "Live Green", "canonical": "#3aa66a" },
+      "crop-mark": { "role": "neutral", "displayName": "Crop Mark", "canonical": "#9a9aa3" }
+    },
+    "typographyMeta": {
+      "ui": { "displayName": "UI", "purpose": "Base for the bars and the shell." },
+      "control": { "displayName": "Control", "purpose": "Buttons, menu items, segmented controls." },
+      "title": { "displayName": "Title", "purpose": "Dialog headings only." },
+      "section": { "displayName": "Section", "purpose": "Section heads inside the settings dialog." },
+      "panel": { "displayName": "Panel", "purpose": "Popovers, setup row, template fields, diagnostics." },
+      "label": { "displayName": "Label", "purpose": "Setup title and other short sentence-case labels." },
+      "meta": { "displayName": "Meta", "purpose": "Menu section titles, status text, keyboard hints, notes." },
+      "document": { "displayName": "Document", "purpose": "The document's own face in the rich editor." },
+      "code": { "displayName": "Code", "purpose": "Source view, gutter, code in fields and opaque blocks." }
+    },
+    "shadows": [
+      { "name": "plate", "value": "0 0 0 1px rgba(23,24,28,.06), 0 1px 2px rgba(23,24,28,.06), 0 10px 28px rgba(23,24,28,.07)", "purpose": "Each rendered page on the stock." },
+      { "name": "popover", "value": "0 0 0 1px rgba(23,24,28,.07), 0 4px 10px rgba(23,24,28,.06), 0 18px 44px rgba(23,24,28,.14)", "purpose": "Menus, the settings dialog, the floating preview bar." },
+      { "name": "thumb", "value": "0 0 0 1px rgba(23,24,28,.06), 0 1px 3px rgba(23,24,28,.12)", "purpose": "The selected segment of the view switch." },
+      { "name": "ruler", "value": "0 0 0 1px rgba(23,24,28,.06), 0 1px 2px rgba(23,24,28,.06)", "purpose": "The sticky ruler strip." },
+      { "name": "quiet-button", "value": "0 1px 2px rgba(23,24,28,.05)", "purpose": "Outlined white buttons in panels and notices." },
+      { "name": "focus-glow", "value": "0 0 0 3px rgba(91,98,217,.18)", "purpose": "Focused text inputs." },
+      { "name": "backdrop", "value": "rgba(23,24,28,.3)", "purpose": "Scrim behind the settings dialog." }
+    ],
+    "motion": [
+      { "name": "control-state", "value": "120ms ease-out", "purpose": "Background, colour and shadow changes on bar controls." },
+      { "name": "backdrop-in", "value": "160ms ease-out", "purpose": "Dialog backdrop fade, only without reduced motion." },
+      { "name": "dialog-in", "value": "220ms cubic-bezier(.16, 1, .3, 1)", "purpose": "Dialog fades and rises 2% from 98% scale, only without reduced motion." },
+      { "name": "marker-in", "value": "500ms cubic-bezier(.16, 1, .3, 1)", "purpose": "The preview's location marker settles in; off under reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "compact-topbar", "value": "1240px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Every bar control: no edge at rest, grey tint on hover, periwinkle wash when on.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-ghost\">Link</button><button class=\"ds-ghost ds-on\">Preview</button><button class=\"ds-ghost\" disabled>Row</button></div>",
+      "css": ".ds-row { display: flex; gap: .25rem; font: 14px/1.4 Geist, system-ui, sans-serif; } .ds-ghost { display: inline-flex; align-items: center; gap: .3rem; min-height: 2rem; padding: .25rem .6rem; font: inherit; font-weight: 500; color: #17181c; background: transparent; border: 1px solid transparent; border-radius: 6px; cursor: pointer; transition: background-color .12s ease-out, color .12s ease-out; } .ds-ghost:hover { background: #f0f0f4; } .ds-ghost:focus-visible { outline: 2px solid #5b62d9; outline-offset: 1px; } .ds-ghost.ds-on { background: #ebecfb; color: #2f348f; } .ds-ghost:disabled { opacity: .45; cursor: default; }"
+    },
+    {
+      "name": "Save Split Button",
+      "kind": "button",
+      "refersTo": "save-primary",
+      "description": "Quiet outlined pair at rest; fills with ink while the document has unsaved edits.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-save\"><button>Save</button><button aria-label=\"Save options\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.5 6.5 8 10l3.5-3.5\"/></svg></button></span><span class=\"ds-save ds-edited\"><button>Save</button><button aria-label=\"Save options\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.5 6.5 8 10l3.5-3.5\"/></svg></button></span></div>",
+      "css": ".ds-row { display: flex; gap: .75rem; font: 500 14px/1.4 Geist, system-ui, sans-serif; } .ds-save { display: inline-flex; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #dcdce2; } .ds-save button { display: inline-flex; align-items: center; min-height: 2rem; margin: 0; border: 0; background: transparent; color: #17181c; font: inherit; cursor: pointer; } .ds-save button:first-child { padding: .25rem .7rem; border-radius: 6px 0 0 6px; } .ds-save button:last-child { padding: .25rem .4rem; border-radius: 0 6px 6px 0; box-shadow: inset 1px 0 0 #dcdce2; } .ds-save button:hover { background: #efeff3; } .ds-save button:focus-visible { outline: 2px solid #5b62d9; outline-offset: 1px; } .ds-save.ds-edited { background: #17181c; box-shadow: none; } .ds-save.ds-edited button { color: #fff; } .ds-save.ds-edited button:last-child { box-shadow: inset 1px 0 0 rgba(255,255,255,.22); } .ds-save.ds-edited button:hover { background: #33353d; }"
+    },
+    {
+      "name": "View Switch",
+      "kind": "nav",
+      "refersTo": "view-switch-thumb",
+      "description": "Visual / Source: a pale track with a raised white thumb.",
+      "html": "<div class=\"ds-switch\" role=\"group\"><button class=\"ds-on\">Visual</button><button>Source</button></div>",
+      "css": ".ds-switch { display: inline-flex; gap: 1px; padding: 2px; border-radius: 8px; background: #ececf1; font: 500 14px/1.4 Geist, system-ui, sans-serif; } .ds-switch button { min-height: 1.75rem; padding: .15rem .75rem; border: 0; border-radius: 6px; background: transparent; color: #5a5d66; font: inherit; cursor: pointer; transition: background-color .12s ease-out, color .12s ease-out, box-shadow .12s ease-out; } .ds-switch button:hover { color: #17181c; } .ds-switch button:focus-visible { outline: 2px solid #5b62d9; outline-offset: 1px; } .ds-switch button.ds-on { background: #fff; color: #17181c; box-shadow: 0 0 0 1px rgba(23,24,28,.06), 0 1px 3px rgba(23,24,28,.12); }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "A dot and a few words: live green when current, error wash when the preview is paused.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-status\">1 page</span><span class=\"ds-status ds-stale\">Preview paused · 1 error</span></div>",
+      "css": ".ds-row { display: flex; gap: .75rem; font: 500 12px/1.4 Geist, system-ui, sans-serif; } .ds-status { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .55rem; border-radius: 999px; color: #5a5d66; font-variant-numeric: tabular-nums; } .ds-status::before { content: \"\"; width: 6px; height: 6px; border-radius: 50%; background: #3aa66a; } .ds-status.ds-stale { background: #fdeeee; color: #b42318; } .ds-status.ds-stale::before { background: #b42318; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Settings, link and template-field inputs: paper, line border, periwinkle focus glow.",
+      "html": "<label class=\"ds-field\"><span>Line spacing</span><input class=\"ds-input\" type=\"text\" value=\"0.65em\"></label>",
+      "css": ".ds-field { display: grid; grid-template-columns: 8rem 1fr; gap: .75rem; align-items: center; font: 13.5px/1.4 Geist, system-ui, sans-serif; } .ds-field span { color: #5a5d66; } .ds-input { font: inherit; color: #17181c; padding: .3rem .5rem; border: 1px solid #dcdce2; border-radius: 6px; background: #fff; } .ds-input:focus { outline: none; border-color: #5b62d9; box-shadow: 0 0 0 3px rgba(91,98,217,.18); }"
+    },
+    {
+      "name": "Menu Popover",
+      "kind": "custom",
+      "refersTo": "popover",
+      "description": "Borderless paper popover with the hairline-ring shadow; rounded rows, on-tint for the current item.",
+      "html": "<div class=\"ds-pop\"><div class=\"ds-pop-title\">Style</div><button class=\"ds-item\">Paragraph<span>Ctrl+Alt+0</span></button><button class=\"ds-item ds-on\">Heading 1<span>Ctrl+Alt+1</span></button><button class=\"ds-item\">Heading 2<span>Ctrl+Alt+2</span></button></div>",
+      "css": ".ds-pop { width: 15rem; padding: .35rem; background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px rgba(23,24,28,.07), 0 4px 10px rgba(23,24,28,.06), 0 18px 44px rgba(23,24,28,.14); font: 13px/1.4 Geist, system-ui, sans-serif; color: #17181c; } .ds-pop-title { margin: .35rem .55rem .3rem; color: #6c6f78; font-size: 12px; font-weight: 500; } .ds-item { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: .4rem .55rem; border: 0; border-radius: 6px; background: none; font: inherit; font-weight: 450; color: inherit; text-align: left; cursor: pointer; } .ds-item span { color: #5a5d66; font-size: 12px; } .ds-item:hover { background: #f0f0f4; } .ds-item:focus-visible { outline: 2px solid #5b62d9; outline-offset: 1px; } .ds-item.ds-on { background: #ebecfb; color: #2f348f; } .ds-item.ds-on span { color: inherit; opacity: .8; }"
+    },
+    {
+      "name": "Crop-Marked Plate",
+      "kind": "custom",
+      "refersTo": "plate",
+      "description": "The signature: a rendered page on the drifting stock with crop marks outside its corners.",
+      "html": "<div class=\"ds-stock\"><div class=\"ds-plate\"></div></div>",
+      "css": ".ds-stock { padding: 2rem; background: #f2f2f5; background-image: radial-gradient(ellipse at 0 0, #f7f4f4, transparent 55%), radial-gradient(ellipse at 100% 100%, #eef3f0, transparent 55%); } .ds-plate { width: 210px; height: 297px; margin: 0 auto; background: #fff; box-shadow: 0 0 0 1px rgba(23,24,28,.06), 0 1px 2px rgba(23,24,28,.06), 0 10px 28px rgba(23,24,28,.07); border: 0 solid transparent; border-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42' fill='none' stroke='%239a9aa3' stroke-width='1'%3E%3Cpath d='M0 13.5h9M13.5 0v9M33 13.5h9M28.5 0v9M0 28.5h9M13.5 33v9M33 28.5h9M28.5 33v9'/%3E%3C/svg%3E\") 14 / 14px / 14px; }"
+    },
+    {
+      "name": "Opaque Block",
+      "kind": "card",
+      "refersTo": "opaque-block",
+      "description": "Code the rich editor cannot express: a code-tinted block with a periwinkle kind label and mono source.",
+      "html": "<div class=\"ds-atom\"><span class=\"ds-atom-kind\">math</span><span class=\"ds-atom-src\">$ integral_0^infinity e^(-x^2) dif x = sqrt(pi) / 2 $</span></div>",
+      "css": ".ds-atom { display: flex; gap: .6em; align-items: baseline; padding: .3em .6em; border-radius: 6px; background: #f6f6f8; border: 1px solid #e3e3e9; font: 12.5px/1.5 Geist, system-ui, sans-serif; color: #50535c; } .ds-atom-kind { flex: none; font-size: 11.5px; font-weight: 600; color: #3d43a8; } .ds-atom-src { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px \"DejaVu Sans Mono\", ui-monospace, monospace; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Plate",
+    "overview": "The rendered pages are registered plates, as in a design annual's plate section: each one lies on a quiet stock, carries a soft layered shadow, and has crop marks just outside its four corners. The stock drifts warm at its top-left corner and green at its bottom-right, faintly enough that it reads as paper rather than as a gradient. That is the system's one signature, and everything around it stays out of its way.\n\nThe shell is contemporary and dense, an Operate-mode tool surface. One grotesque (Geist) runs the whole interface; the document itself is set in its own Typst face (Libertinus Serif) in the rich editor, so the writer's text never looks like interface. Controls are ghosts: no edge at rest, a grey tint on hover, a periwinkle tint when on. Depth is soft and layered, never hard. One ink (#17181c) and one periwinkle accent carry all emphasis.\n\nThe only primary-weight object in the shell is Save, and only while the document has unsaved edits: then the split button fills with ink. At rest it is a quiet outlined pair.",
+    "keyCharacteristics": [
+      "Crop-marked plates on a two-tone drifting stock are the signature; nothing else is decorative.",
+      "Ghost controls: edge on hover only, state as a tint (periwinkle on a pale periwinkle wash).",
+      "One grotesque for the interface, the document's own serif for the document, one mono for source.",
+      "Soft layered shadows (a 1px hairline ring plus two diffuse drops), 6px controls, 10px surfaces.",
+      "Two working palettes, chrome (top bar) and paper (everything else), mapped onto the same working names.",
+      "Authored SVG icons on a 16-unit grid with a single 1.5 stroke in currentColor."
+    ],
+    "rules": [
+      { "name": "The Tint-Not-Fill Rule", "body": "An \"on\" control is a pale periwinkle wash with periwinkle-ink text. The only filled control is the unsaved Save button, filled with ink, not accent.", "section": "colors" },
+      { "name": "The Two Palettes Rule", "body": "The top bar draws from the chrome set and everything else, its own popovers included, from the paper set, through the same working names (ink, line, hover, on). A new region picks one set; it never mixes literals from both.", "section": "colors" },
+      { "name": "The Document Owns Its Face Rule", "body": "Libertinus Serif appears only for document content in the rich editor. Every control, label and panel is Geist, including labels that sit inside the editor (opaque-block kinds, named content holes).", "section": "typography" },
+      { "name": "The Sentence-Case Label Rule", "body": "Labels are sentence case at normal tracking. The opaque-block kind (\"math\", \"table\") is the smallest label, 11.5px/600 in periwinkle, and it names what the block is; it is not an eyebrow over a heading.", "section": "typography" },
+      { "name": "The Hairline Ring Rule", "body": "Popovers and floating bars have no CSS border; their edge is the 1px ring inside the shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do route every colour through a token on the app root and the working names (ink, line, hover, on); a region chooses the chrome set or the paper set.",
+      "Do keep controls as ghosts: transparent at rest, grey tint on hover, periwinkle wash when on.",
+      "Do give lifted surfaces the hairline-ring layered shadows from the vocabulary above, at 6px (controls) or 10px (surfaces) radius.",
+      "Do keep the crop-marked plate as the single signature; draw new page-like objects the same way rather than inventing a second ornament.",
+      "Do set document content in the document's own face and everything else in Geist.",
+      "Do draw new icons on the 16-unit grid with the 1.5 stroke in currentColor.",
+      "Do keep amber and green to 6px dots beside words; meaning is always also in text."
+    ],
+    "donts": [
+      "Don't fill a control with the periwinkle accent; the only filled control is unsaved Save, in ink.",
+      "Don't add visible borders to bar controls at rest, or a CSS border to a popover.",
+      "Don't use hard offset or pure-black shadows.",
+      "Don't set labels in uppercase with wide tracking; labels are sentence case.",
+      "Don't use unicode glyphs or an icon font for icons.",
+      "Don't text-colour anything lighter than tertiary ink."
+    ]
+  }
+}

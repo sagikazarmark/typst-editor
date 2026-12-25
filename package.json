@@ -1,0 +1,9 @@
+{
+  "name": "typst-editor-worker",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "cf": "^1.1.0",
+    "wrangler": "^4.175.0"
+  }
+}

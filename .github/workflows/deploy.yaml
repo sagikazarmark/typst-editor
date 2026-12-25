@@ -1,0 +1,110 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: "2"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  production:
+    name: Production
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'push' && github.repository == 'sagikazarmark/typst-editor'
+
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - &setup-devenv
+        name: Set up devenv
+        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        with:
+          devenv-version: "2.4.0"
+
+      - &rust-cache
+        name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
+          cache-bin: false
+
+      - &build
+        name: Build and package the editor
+        shell: devenv shell -- bash -e {0}
+        run: just build package-worker ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+
+      - &auth-cf
+        name: Authenticate to Cloudflare
+        uses: cf-contrib/cloudflare-sts@cc2136fe4db4051f40b44e25571e799fdcf5a056 # v0.23.2
+        with:
+          url: https://cloudflare-sts-api.mark-sagikazar.workers.dev
+          scopes: worker.deploy
+
+      - name: Deploy
+        id: deploy
+        uses: sagikazarmark/actions/cf-deploy@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
+        with:
+          shell: devenv shell -- bash -e {0}
+          prebuilt: true
+          message: ${{ github.sha }}
+
+  preview:
+    name: Preview
+    runs-on: ubuntu-24.04
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == 'sagikazarmark/typst-editor' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.type != 'Bot' && !endsWith(github.actor, '[bot]')
+
+    environment:
+      name: preview
+      url: ${{ steps.preview.outputs.url }}
+
+    concurrency:
+      group: deploy-preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - *build
+      - *auth-cf
+
+      - name: Deploy preview
+        id: preview
+        uses: sagikazarmark/actions/cf-preview@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
+        with:
+          shell: devenv shell -- bash -e {0}
+          prebuilt: true
+          comment: true

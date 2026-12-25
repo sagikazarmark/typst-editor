@@ -1,0 +1,27 @@
+[package]
+name = "typst-editor-model"
+version.workspace = true
+description = "The editing model of Typst source: projection, byte-preserving emission and editing commands."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["typst", "editor", "markup", "undo"]
+categories = ["text-editors", "text-processing"]
+publish.workspace = true
+
+[dependencies]
+thiserror = { workspace = true }
+time = { workspace = true, features = ["macros", "parsing"] }
+typst-syntax = { workspace = true }
+unicode-segmentation = "1"
+web-time = { workspace = true }
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
+
+[package.metadata.release]
+release = true

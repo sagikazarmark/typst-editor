@@ -1,0 +1,79 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "examples/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sagikazarmark/typst-editor"
+# The coordinated release is restricted to this registry.
+publish = ["crates-io"]
+
+[workspace.dependencies]
+typst-editor-dioxus = { path = "crates/dioxus" }
+typst-editor-engine = { path = "crates/engine", version = "=0.1.0" }
+typst-editor-model = { path = "crates/model", version = "=0.1.0" }
+
+base64 = "0.22"
+dioxus = { version = "0.7.9", default-features = false, features = [
+    "document",
+    "hooks",
+    "html",
+    "macro",
+    "mounted",
+    "signals",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+time = "0.3"
+# Match Typst to the release train used by typst-pack and diotypst.
+typst = "=0.15.1"
+typst-embed = { version = "0.11.0", default-features = false }
+typst-syntax = "=0.15.1"
+web-sys = "0.3"
+web-time = "1"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.wasm-dev]
+inherits = "dev"
+debug = false
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = "thin"
+codegen-units = 16
+strip = "debuginfo"
+incremental = false
+
+# Measured WASM bundles: size-optimized like diotypst's demo.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+# Only the three public libraries opt in to coordinated releases.
+[workspace.metadata.release]
+release = false
+shared-version = true
+consolidate-commits = true
+allow-branch = ["main"]
+pre-release-commit-message = "chore: release v{{version}}"
+tag-message = "Release {{version}}"
+tag-name = "v{{version}}"

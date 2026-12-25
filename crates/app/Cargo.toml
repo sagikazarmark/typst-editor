@@ -1,0 +1,38 @@
+[package]
+name = "typst-editor"
+version = "0.0.0"
+description = "A WYSIWYG editor for Typst, on the web and the desktop."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# `dx serve` builds the web app through `default`; `dx serve --platform desktop` the desktop app
+# through `desktop`.
+[features]
+default = ["web"]
+web = ["dioxus/web", "dioxus/launch"]
+desktop = [
+    "dioxus/desktop",
+    "dioxus/launch",
+    "typst-editor-dioxus/embedded-fonts",
+    "typst-editor-dioxus/system-fonts",
+    "dep:rfd",
+]
+
+[dependencies]
+typst-editor-dioxus = { workspace = true, features = ["universe-packages"] }
+
+base64 = { workspace = true }
+dioxus = { workspace = true, features = ["asset"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# `Location`: dioxus-web 0.7.10 needs it but only enables it with `devtools`. On every target:
+# the `web` feature builds dioxus-web natively too (`cargo clippy`, `cargo test`).
+web-sys = { workspace = true, features = ["Location", "Window"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rfd = { version = "0.17", default-features = false, features = ["xdg-portal"], optional = true }
+
+[lints]
+workspace = true

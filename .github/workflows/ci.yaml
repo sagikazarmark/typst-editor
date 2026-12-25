@@ -1,0 +1,293 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: "3"
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  RUSTDOCFLAGS: -D warnings
+
+defaults:
+  run:
+    shell: devenv shell -- bash -eo pipefail {0}
+
+jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - &devenv
+        name: Set up devenv
+        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        with:
+          devenv-version: "2.4.0"
+
+      - name: Check formatting
+        run: just fmt
+
+      - name: Lint GitHub Actions workflows
+        run: actionlint
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - *checkout
+      - &font-cache
+        name: Cache editor fonts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            crates/dioxus/assets/fonts/*.otf
+            crates/dioxus/assets/fonts/*.ttf
+            crates/dioxus/assets/ui-fonts/*.woff2
+          key: editor-fonts-v1-${{ hashFiles('crates/dioxus/assets/fonts.sha256') }}
+      - &fonts
+        name: Prepare verified editor fonts
+        shell: bash
+        run: bash scripts/refresh-fonts.sh --ensure
+
+      - *devenv
+
+      - &rust-cache
+        name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cmd-format: devenv shell -- {0}
+          key: ${{ hashFiles('devenv.lock', 'devenv.nix', 'devenv.yaml') }}
+          cache-bin: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Lint libraries, desktop app and web hosts
+        run: |
+          just clippy
+          cargo clippy --locked -p typst-editor-dioxus --all-targets --all-features -- -D warnings
+          cargo check --locked -p typst-editor-example-fields --no-default-features --features desktop
+
+      - &locks
+        name: Check lockfiles for unexpected changes
+        shell: bash
+        run: git diff --exit-code -- Cargo.lock devenv.lock package-lock.json e2e/package-lock.json
+
+  test:
+    name: Native tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - *checkout
+      - *font-cache
+      - *fonts
+      - *devenv
+      - *rust-cache
+      - name: Fetch dependencies before the offline font check
+        run: cargo fetch --locked
+      - name: Test libraries and application
+        run: just test
+
+      # The application enables Universe packages, which can hide missing
+      # dependencies in a combined workspace test.
+      - name: Test libraries independently
+        run: |
+          for crate in typst-editor-model typst-editor-engine typst-editor-dioxus; do
+            cargo test --locked -p "$crate" --no-default-features --all-targets
+          done
+          cargo test --locked -p typst-editor-engine --features universe-packages,system-fonts
+          cargo test --locked -p typst-editor-dioxus --all-features
+
+  libraries:
+    name: Libraries and docs (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86_64-unknown-linux-gnu, wasm32-unknown-unknown]
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - *checkout
+      - *font-cache
+      - *fonts
+      - *devenv
+      - *rust-cache
+      - name: Check isolated features and build documentation
+        run: |
+          for crate in typst-editor-model typst-editor-engine typst-editor-dioxus; do
+            args=(--locked -p "$crate" --target "$TARGET")
+            cargo check "${args[@]}" --no-default-features
+            if [[ "$crate" != typst-editor-model ]]; then
+              for feature in embedded-fonts system-fonts universe-packages; do
+                cargo check "${args[@]}" --no-default-features --features "$feature"
+              done
+            fi
+            cargo check "${args[@]}" --all-features
+            cargo doc "${args[@]}" --all-features --no-deps
+          done
+
+      - name: Check dependency boundaries
+        run: |
+          check_absent() {
+            local tree
+            tree=$(cargo tree --locked -p "$1" --target "$TARGET" --no-default-features \
+              -e normal,build --prefix none --format '{p}')
+            if grep -E "^($2) " <<< "$tree"; then
+              echo "::error::Unexpected dependency in $1 on $TARGET"
+              exit 1
+            fi
+          }
+          check_absent typst-editor-model 'typst|typst-library|typst-editor-engine|typst-embed|typst-session|typst-pack|typst-package-source|diotypst|dioxus'
+          check_absent typst-editor-engine 'typst-editor-model|diotypst|dioxus'
+          check_absent typst-editor-dioxus 'dioxus-web|dioxus-desktop'
+
+  msrv:
+    name: Minimum Rust (1.92.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUSTUP_TOOLCHAIN: "1.92.0"
+    steps:
+      - *checkout
+      - *font-cache
+      - *fonts
+      - name: Install minimum supported Rust with WebAssembly
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-bin: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Check each library on Linux and WebAssembly
+        run: |
+          for crate in typst-editor-model typst-editor-engine typst-editor-dioxus; do
+            cargo check --locked -p "$crate" --all-features
+            cargo check --locked -p "$crate" --all-features --target wasm32-unknown-unknown
+          done
+
+  package:
+    name: Package contents and fonts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *font-cache
+      - *fonts
+      - *devenv
+      - name: Check publishable workspace members and inspect local archives
+        run: python3 scripts/release-crates.py package
+
+  audit:
+    name: Audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *devenv
+      - name: Audit Cargo.lock against RustSec
+        run: just audit
+
+  deny:
+    name: Deny
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *devenv
+      - name: Check dependency licenses, sources, bans and advisories
+        run: just deny
+
+  browser:
+    name: Browser and template tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - *font-cache
+      - *fonts
+      - name: Restore additional template fonts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: corpus/data/fonts/*/*.ttf
+          key: corpus-fonts-v1-${{ hashFiles('corpus/starters.json', 'corpus/checksums.json') }}
+      - *devenv
+      - *rust-cache
+
+      - name: Install browser test dependencies
+        # devenv supplies the browser binaries matching e2e/package-lock.json.
+        run: npm ci --prefix e2e --ignore-scripts --no-audit --no-fund
+
+      - name: Build app and fields release bundles
+        id: build
+        run: just build build-fields
+
+      - name: Validate Cloudflare deployment and test the local Worker in Chromium
+        run: just check-worker worker-test
+
+      - name: Test embedded editor in Chromium
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: cd e2e && node fields.mjs
+
+      - name: Test rich editing in Chromium, Firefox and WebKit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          cd e2e
+          node rich.mjs chromium
+          ./with-mesa-egl.sh node rich.mjs firefox
+          ./with-mesa-egl.sh node rich.mjs webkit
+
+      - name: Prepare checksum-pinned template packs
+        id: starters
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: just starters
+
+      - name: Test template round trips in Chromium
+        if: ${{ !cancelled() && steps.starters.outcome == 'success' }}
+        run: |
+          cd e2e
+          npx --offline playwright test -c starters.config.mjs
+
+      - name: Test interactions and PDF export
+        if: ${{ !cancelled() && steps.starters.outcome == 'success' }}
+        run: |
+          cd e2e
+          ./with-mesa-egl.sh npx --offline playwright test -c interactions.config.mjs
+
+      - *locks
+
+      - name: Keep browser evidence on failure
+        if: ${{ failure() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: editor-browser-results-${{ github.run_attempt }}
+          path: e2e/test-results/
+          retention-days: 7
+          if-no-files-found: warn

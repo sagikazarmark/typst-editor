@@ -1,0 +1,38 @@
+/* A plain host page: its own type and colours. The fields bring theirs (typst-editor.css); a few
+   rules here size them for a form. */
+
+html, body { margin: 0; }
+body { font: 15px/1.5 system-ui, sans-serif; color: #1d1e22; background: #f4f4f6; }
+/* The page scrolls, not the form: a scrolling box would clip the fields' menus. */
+.proposal-page:not([hidden]) { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); gap: 2rem; align-items: start;
+  padding: 1.5rem 2rem; }
+
+.proposal { display: flex; flex-direction: column; gap: 1.25rem; }
+h1 { margin: 0; font-size: 1.5rem; }
+h2, .plain span { display: block; margin: 0 0 .35rem; font-size: .9rem; font-weight: 600; }
+.plain input { width: 100%; box-sizing: border-box; padding: .5rem .65rem; font: inherit; border: 1px solid #d4d5dc;
+  border-radius: 8px; background: #fff; }
+.problem { color: #b42318; }
+
+/* A field: its bar, then its text in a box of its own height. Nothing clips it, so its menus can
+   reach past its edge: its first and last parts round its corners instead. */
+.field-root { display: flex; flex-direction: column; border: 1px solid #d4d5dc; border-radius: 10px; background: var(--p-paper); }
+.field-root > :first-child { border-radius: 9px 9px 0 0; }
+.field-root > :last-child { border-radius: 0 0 9px 9px; }
+.field-text .rich-scroll { border-radius: inherit; }
+.field-root:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus-glow); }
+.field-text { display: flex; height: 11rem; }
+.field-root .rich { padding: 1rem 1.25rem 2rem; }
+
+.actions { display: flex; justify-content: flex-end; }
+.actions button { padding: .5rem 1.1rem; font: inherit; font-weight: 600; color: #fff; background: #3d43a8; border: 0;
+  border-radius: 8px; cursor: pointer; }
+#submitted { margin: 0; padding: .75rem 1rem; font-size: 13px; white-space: pre-wrap; background: #fff; border: 1px solid #d4d5dc;
+  border-radius: 8px; }
+
+/* The preview: the pages of the field last focused. */
+.preview { position: sticky; top: 1.5rem; display: flex; height: calc(100vh - 3rem); }
+.preview-root { flex: 1; display: flex; flex-direction: column; min-height: 0; border: 1px solid #d4d5dc; border-radius: 10px;
+  overflow: hidden; background: var(--ground); background-image: var(--ground-texture); }
+.preview-of { font-weight: 600; }
+.preview-bar .spacer { flex: 1; }

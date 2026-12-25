@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule: {interval: daily}
+    cooldown: {default-days: 7}
+    groups:
+      typst: {patterns: ["typst", "typst-*", "diotypst"]}
+      dioxus: {patterns: ["dioxus", "dioxus-*"]}
+      wasm-bindgen: {patterns: ["wasm-bindgen*", "js-sys", "web-sys"]}
+      cargo: {patterns: ["*"]}
+  - package-ecosystem: npm
+    directories: ["/", "/e2e"]
+    schedule: {interval: daily}
+    cooldown: {default-days: 7}
+    # Update Playwright minor versions together with the browser driver in devenv.
+    ignore:
+      - dependency-name: "@playwright/test"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+    groups:
+      npm: {patterns: ["*"]}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: daily}
+    cooldown: {default-days: 7}
+    groups:
+      github-actions: {patterns: ["*"]}
