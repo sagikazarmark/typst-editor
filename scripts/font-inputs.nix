@@ -12,9 +12,12 @@ let
   digest = builtins.substring 0 64 emoji;
 in
 pkgs.linkFarm "typst-editor-font-inputs" {
-  geist = fetchFonts {
+  geist = (fetchFonts {
     inherit pkgs;
     manifest = ../fontsource.toml;
+  }).overrideAttrs {
+    # Fontsource 0.2 initializes its TLS client even during offline sync.
+    SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
   };
   "stock.crate" = pkgs.fetchurl {
     url = "https://static.crates.io/crates/typst-assets/typst-assets-${stock.version}.crate";
