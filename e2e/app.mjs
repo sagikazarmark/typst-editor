@@ -295,7 +295,7 @@ await page.click("#mode-source");
 // Withhold one of the bundled families in a separate tab, then supply it from the same
 // offline assets. The name on the file deliberately disagrees with the font inside.
 const fonts = await context.newPage();
-const fontDir = "../crates/dioxus/assets/fonts";
+const fontDir = "../crates/fonts/assets/fonts";
 const serif = `${fontDir}/LibertinusSerif-Regular.otf`;
 // The SPA fallback also returns 200. Follow the actual hashed links and check bytes.
 for (const [title, file] of [

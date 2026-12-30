@@ -5,7 +5,7 @@ export LC_ALL=C
 limit=9000000
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-crate=crates/dioxus
+crate=crates/fonts
 
 if [[ -n ${1:-} ]]; then
     archive=$1
@@ -13,15 +13,15 @@ if [[ -n ${1:-} ]]; then
 else
     archive=$tmp/proxy.tar.gz
     label='source proxy (excludes generated Cargo files)'
-    cargo package --locked --offline --allow-dirty --list -p typst-editor-dioxus |
+    cargo package --locked --offline --allow-dirty --list -p typst-editor-fonts |
         grep -vxE '(\.cargo_vcs_info\.json|Cargo\.lock|Cargo\.toml\.orig)' > "$tmp/files"
     tar -C "$crate" --mtime=@0 --owner=0 --group=0 --numeric-owner \
-        --transform='s,^,typst-editor-dioxus-proxy/,' -cf - --verbatim-files-from -T "$tmp/files" |
+        --transform='s,^,typst-editor-fonts-proxy/,' -cf - --verbatim-files-from -T "$tmp/files" |
         gzip -n -9 > "$archive"
 fi
 
 size=$(wc -c < "$archive")
-echo "typst-editor-dioxus $label: $size bytes (limit $limit)"
+echo "typst-editor-fonts $label: $size bytes (limit $limit)"
 if ((size > limit)); then
     echo "Compressed package exceeds font budget" >&2
     exit 1
@@ -30,7 +30,7 @@ fi
 # Compare with the checkout's pins, never ones supplied by the archive.
 tar -tzf "$archive" > "$tmp/members"
 prefix=$(head -1 "$tmp/members" | cut -d/ -f1)
-[[ $prefix == typst-editor-dioxus-* ]]
+[[ $prefix == typst-editor-fonts-* ]]
 pins=$crate/assets/fonts.sha256
 (cd "$crate/assets" && sha256sum --strict -c fonts.sha256)
 {

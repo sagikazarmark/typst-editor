@@ -101,7 +101,7 @@ corpus-fonts:
 
 # Native tests of the engine, the document model, the components and the app.
 test: fetch-fonts fonts
-    cargo test --locked -p typst-editor-engine -p typst-editor-model -p typst-editor-dioxus -p typst-editor --no-default-features
+    cargo test --locked -p typst-editor-engine -p typst-editor-model -p typst-editor-fonts -p typst-editor-dioxus -p typst-editor --no-default-features
 
 # Exercise the full model corpus, including the per-command sweep.
 test-corpus: corpus
@@ -113,13 +113,14 @@ fmt:
 clippy: fetch-fonts
     cargo clippy --locked -p typst-editor-engine --all-targets -- -D warnings
     cargo clippy --locked -p typst-editor-model --all-targets -- -D warnings
+    cargo clippy --locked -p typst-editor-fonts --all-targets -- -D warnings
     cargo clippy --locked -p typst-editor-dioxus --all-targets -- -D warnings
     cargo clippy --locked -p typst-editor --no-default-features --features desktop --all-targets -- -D warnings
     cargo clippy --locked -p typst-editor --target wasm32-unknown-unknown -- -D warnings
     cargo clippy --locked -p typst-editor-example-fields --target wasm32-unknown-unknown -- -D warnings
 
 doc: fetch-fonts
-    RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --all-features -p typst-editor-model -p typst-editor-engine -p typst-editor-dioxus
+    RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --all-features -p typst-editor-model -p typst-editor-engine -p typst-editor-fonts -p typst-editor-dioxus
 
 audit:
     cargo audit

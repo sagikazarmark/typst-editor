@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 
 mod attachment;
+#[cfg(target_arch = "wasm32")]
 mod fonts;
 pub mod icons;
 mod insert;
@@ -353,8 +354,24 @@ pub fn use_editor_with_ids(prefix: &str) -> Editor {
     editor
 }
 
+#[cfg(feature = "bundled-fonts")]
+fn use_font_assets() -> Element {
+    use typst_editor_fonts as assets;
+
+    let faces = use_hook(assets::faces);
+    rsx! {
+        document::Style { "{faces}" }
+        document::Link { rel: "license", title: "Editor font licenses", href: assets::LICENSES }
+        document::Link { rel: "alternate", title: "NewCM10-Regular source (FontForge, XZ)", href: assets::NEWCM_SOURCE }
+        if let Some(license) = assets::EMOJI_LICENSE {
+            document::Link { rel: "license", title: "Noto Emoji — SIL Open Font License", href: license }
+        }
+    }
+}
+
 /// The root of an editor's components: they find their [`Editor`] here, and the stylesheet
 /// comes with it. Use one around everything, or one per place the components go.
+/// `bundled-fonts` adds the default font declarations and notice links.
 /// Context is provided once: key the root by editor when switching handles.
 #[component]
 pub fn EditorRoot(
@@ -365,19 +382,17 @@ pub fn EditorRoot(
     children: Element,
 ) -> Element {
     use_context_provider(|| editor);
-    let faces = use_hook(fonts::faces);
+    #[cfg(feature = "bundled-fonts")]
+    let font_assets = use_font_assets();
+    #[cfg(not(feature = "bundled-fonts"))]
+    let font_assets = None::<Element>;
     #[cfg(target_arch = "wasm32")]
     let style = editor.project_fonts.read().style();
     #[cfg(not(target_arch = "wasm32"))]
     let style = None::<String>;
     rsx! {
         document::Stylesheet { href: CSS }
-        document::Style { "{faces}" }
-        document::Link { rel: "license", title: "Editor font licenses", href: fonts::LICENSES }
-        document::Link { rel: "alternate", title: "NewCM10-Regular source (FontForge, XZ)", href: fonts::NEWCM_SOURCE }
-        if let Some(license) = fonts::EMOJI_LICENSE {
-            document::Link { rel: "license", title: "Noto Emoji — SIL Open Font License", href: license }
-        }
+        {font_assets}
         div { class: "typst-editor {class}", "data-editor": "{editor.prefix.peek()}", style, {children} }
     }
 }

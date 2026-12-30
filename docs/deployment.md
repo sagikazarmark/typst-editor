@@ -46,7 +46,7 @@ just deploy
 `just deploy` rebuilds and publishes the app to the URL printed by the CLI.
 For a named preview, use `just preview 123` with the pull request number.
 Only `target/dx/typst-editor/release/web/public` is served. Keep the
-[font notices and source](../crates/dioxus/FONTS.md) together with the app.
+[font notices and source](../crates/fonts/README.md) together with the app.
 
 ## GitHub Actions
 

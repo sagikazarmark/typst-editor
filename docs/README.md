@@ -7,17 +7,26 @@
 | Compose views or connect a live project | [Dioxus components](../crates/dioxus/README.md) |
 | Compile, navigate and save projects | [Engine](../crates/engine/README.md) |
 | Preserve source and manage undo | [Model](../crates/model/README.md) |
-| Distribute fonts and notices | [Font distribution](../crates/dioxus/FONTS.md) |
+| Distribute fonts and notices | [Font distribution](../crates/fonts/README.md) |
 | Exercise real templates | [Testing](testing/README.md) |
 | Deploy the editor | [Cloudflare Workers](deployment.md) |
 | Publish the libraries | [Releasing](releasing.md) |
 
 ## Working in the checkout
 
-From the repository root, enter `devenv shell`. The shell downloads editor
-fonts on first use and verifies their SHA-256 digests. Outside the shell, run
-`just fetch-fonts` before invoking Cargo or `dx`. Set `OFFLINE=1` to require
-local fonts. The packaged Dioxus library includes the verified files.
+From the repository root, enter `devenv shell`. Nix fetches the locked fonts
+and the shell installs them after verifying their SHA-256 digests.
+Without Nix, install [fontsource-rs](https://github.com/sagikazarmark/fontsource-rs)
+and prepare the same files before invoking Cargo or `dx`:
+
+```bash
+cargo install --locked fontsource-cli --version 0.2.0
+just fetch-fonts
+```
+
+`OFFLINE=1 just fetch-fonts` requires the files to be present and valid.
+The optional `typst-editor-fonts` package includes the verified files.
+An adapter build with `--no-default-features` needs no font setup.
 
 ```bash
 export CARGO_BUILD_JOBS=3
@@ -45,7 +54,7 @@ Clippy's `all` group. CI treats warnings as errors. To assess the remaining
 documentation and pedantic lints on the public libraries, run:
 
 ```bash
-cargo clippy --locked -p typst-editor-model -p typst-editor-engine -p typst-editor-dioxus \
+cargo clippy --locked -p typst-editor-model -p typst-editor-engine -p typst-editor-fonts -p typst-editor-dioxus \
   --lib -- -W missing-docs -W clippy::pedantic
 ```
 

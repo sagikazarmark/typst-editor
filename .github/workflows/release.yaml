@@ -72,7 +72,7 @@ jobs:
 
       - &fonts
         name: Prepare verified crate fonts
-        run: bash scripts/refresh-fonts.sh --ensure
+        run: devenv shell -- just fetch-fonts
 
       - name: Rehearse coordinated publication without credentials
         id: packages

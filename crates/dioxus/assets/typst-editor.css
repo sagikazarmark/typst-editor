@@ -10,6 +10,7 @@
   --ui-font: "Geist", var(--project-fonts) system-ui, sans-serif;
   --doc-font: "Libertinus Serif", var(--project-fonts) Georgia, serif;
   --mono: "DejaVu Sans Mono", var(--project-fonts) ui-monospace, monospace;
+  --math-font: "New Computer Modern Math", var(--project-fonts) serif;
   --label-size: 12px;
   --label-weight: 600;
   --radius: 6px;
@@ -330,7 +331,7 @@
 :where(.typst-editor) .rich .link-text { color: var(--link); text-decoration: underline; text-underline-offset: .15em; }
 :where(.typst-editor) .rich .styled { background: var(--styled); }
 :where(.typst-editor) .rich .ia { padding: 0 .2em; border-radius: 3px; background: var(--code-bg); font: .82em var(--mono); color: var(--code-ink); user-select: none; }
-:where(.typst-editor) .rich .ia-math { font-family: "New Computer Modern Math", var(--project-fonts) serif; font-style: italic; font-size: .95em; }
+:where(.typst-editor) .rich .ia-math { font-family: var(--math-font); font-style: italic; font-size: .95em; }
 :where(.typst-editor) .rich .ia-ref, :where(.typst-editor) .rich .ia-link { color: var(--link); }
 :where(.typst-editor) .rich .ia-label { color: var(--warn); background: var(--warn-bg); }
 :where(.typst-editor) .rich .ia-comment { color: var(--p-ink-3); background: none; }

@@ -27,6 +27,7 @@ editor can share a single compiler session across multiple views.
 |---|---|---|---|
 | [`typst-editor-dioxus`](crates/dioxus/) | Embed editor components in a Dioxus application | *Unreleased* | [Component guide](crates/dioxus/README.md) |
 | [`typst-editor-engine`](crates/engine/) | Compile projects, navigate pages and export PDFs without a UI | *Unreleased* | [Session guide](crates/engine/README.md) |
+| [`typst-editor-fonts`](crates/fonts/) | Optional Dioxus font assets, CSS and notices | *Unreleased* | [Font guide](crates/fonts/README.md) |
 | [`typst-editor-model`](crates/model/) | Edit Typst source and manage undo without a compiler | *Unreleased* | [Editing guide](crates/model/README.md) |
 
 ## Quick start
@@ -114,11 +115,13 @@ See the [documentation index](docs/README.md) for all guides.
 
 ## Feature flags
 
-`typst-editor-dioxus` forwards these optional features to `typst-editor-engine`.
-Neither enables any by default. `typst-editor-model` has no feature flags.
+`typst-editor-dioxus` enables `bundled-fonts` by default. Set
+`default-features = false` to [supply your own fonts](crates/dioxus/README.md#using-your-own-fonts)
+and omit `typst-editor-fonts`. The other flags forward to `typst-editor-engine`.
 
 | Feature | Default | Description |
 |---|:---:|---|
+| `bundled-fonts` | Yes | Supply editor font faces, redistribution notices and web compiler fonts |
 | `embedded-fonts` | | Compile Typst's fonts into the binary for native use |
 | `system-fonts` | | Discover installed fonts on native platforms |
 | `universe-packages` | | Provide a Typst Universe package source for sessions that opt in |
@@ -143,7 +146,7 @@ images and other project resources.
 ## Font distribution
 
 Fonts have separate licenses and source obligations. Read the
-[distribution guide](crates/dioxus/FONTS.md) before shipping web assets,
+[distribution guide](crates/fonts/README.md) before shipping web assets,
 desktop builds or engine binaries with `embedded-fonts`.
 
 ## License

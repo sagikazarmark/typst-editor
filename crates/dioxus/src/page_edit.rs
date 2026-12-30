@@ -283,7 +283,7 @@ fn transformed_glyphs_inside_code_are_not_page_edit_targets() {
         let mut session = crate::Session::from_source(
             text.clone(),
             crate::FontOptions {
-                files: vec![include_bytes!("../assets/fonts/LibertinusSerif-Regular.otf").to_vec()],
+                files: vec![typst_assets::fonts().next().unwrap().to_vec()],
                 ..Default::default()
             },
         );
@@ -311,7 +311,7 @@ fn vertical_movement_stays_in_the_open_file() {
     let mut session = crate::Session::from_source(
         "First\n\nNext\n\n#include \"chapter.typ\"",
         crate::FontOptions {
-            files: vec![include_bytes!("../assets/fonts/LibertinusSerif-Regular.otf").to_vec()],
+            files: vec![typst_assets::fonts().next().unwrap().to_vec()],
             ..Default::default()
         },
     );

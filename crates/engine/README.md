@@ -169,9 +169,9 @@ own the corresponding checks for their project.
 Fonts have separate terms. **Engine-only** products using `embedded-fonts`
 embed `typst-assets` 0.15.1 fonts even without the Dioxus asset bundle.
 When distributing those binaries, obtain the matching
-[notices and build instructions](https://github.com/sagikazarmark/typst-editor/blob/main/crates/dioxus/assets/fonts/Font-Licenses.txt)
-and [NewCM10-Regular source](https://github.com/sagikazarmark/typst-editor/blob/main/crates/dioxus/assets/fonts/NewCM10-Regular.sfd.xz)
-from the same editor release (`crates/dioxus/assets/fonts/`). Ship the
+[notices and build instructions](https://github.com/sagikazarmark/typst-editor/blob/main/crates/fonts/assets/fonts/Font-Licenses.txt)
+and [NewCM10-Regular source](https://github.com/sagikazarmark/typst-editor/blob/main/crates/fonts/assets/fonts/NewCM10-Regular.sfd.xz)
+from the same editor release (`crates/fonts/assets/fonts/`). Ship the
 notices and provide clear directions and ongoing no-extra-charge access to
 the corresponding source alongside downloads. The engine does not install
 these files for you. The uncompressed SFD SHA-256 is
@@ -184,7 +184,7 @@ invalidate it. Check host compatibility; do not assume proprietary products
 qualify. Review physical distribution separately under GPL §6. Retain the
 Libertinus OFL, DejaVu permissions and GUST/LPPL notices for the remaining
 NewCM faces. Keep the fonts unmodified and installable. See the
-[distribution guide](https://github.com/sagikazarmark/typst-editor/blob/main/crates/dioxus/FONTS.md).
+[distribution guide](https://github.com/sagikazarmark/typst-editor/tree/main/crates/fonts).
 
 ## License
 

@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, inputs, ... }:
 
 {
   # Required by arborium (the syntax highlighter behind dioxus-code) when it
@@ -7,7 +7,15 @@
   env.CF_SEND_TELEMETRY = "false";
   env.WRANGLER_SEND_METRICS = "false";
 
+  # Stage the same inputs as the standalone CLI path, using fixed-output
+  # downloads. The editor still verifies the final files against fonts.sha256.
+  env.TYPST_EDITOR_FONT_INPUTS = import ./scripts/font-inputs.nix {
+    inherit pkgs;
+    inherit (inputs.fontsource.lib) fetchFonts;
+  };
+
   packages = with pkgs; [
+    inputs.fontsource.packages.${stdenv.hostPlatform.system}.default
     just
     actionlint
     cargo-audit
@@ -32,7 +40,7 @@
   ];
 
   enterShell = ''
-    # CI restores its font cache before running setup explicitly.
+    # CI runs setup explicitly in jobs that build the editor.
     if [ -z "''${CI:-}" ]; then
       bash "$DEVENV_ROOT/scripts/refresh-fonts.sh" --ensure >&2 || return 1
     fi
