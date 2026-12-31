@@ -114,6 +114,8 @@
 .typst-editor :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: var(--radius); }
 /* The writing surfaces show their caret, not a ring. */
 .typst-editor .rich:focus-visible, .typst-editor .source-text:focus-visible { outline: none; }
+/* Preview pages take focus to release the previous typing target, even on a missed click. */
+.typst-editor .pages > .page:focus-visible { outline: none; border-radius: 0; }
 .typst-editor * { scrollbar-color: var(--p-tick) transparent; }
 :where(.typst-editor) [hidden] { display: none !important; }
 :where(.typst-editor) .icon { display: block; flex: none; }
