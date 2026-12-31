@@ -9,10 +9,12 @@ repository.workspace = true
 keywords = ["typst", "editor", "dioxus", "wysiwyg"]
 categories = ["text-editors", "gui"]
 publish.workspace = true
-# Include the verified, Git-ignored font binaries in crates.io releases.
-include = ["/src/**", "/tests/**", "/assets/**", "/README.md", "/FONTS.md", "/LICENSE-*"]
+include = ["/src/**", "/tests/**", "/assets/typst-editor.css", "/README.md", "/LICENSE-*"]
 
 [features]
+default = ["bundled-fonts"]
+# Editor styles and web compiler assets, independent of native font sources.
+bundled-fonts = ["dep:typst-editor-fonts"]
 # Typst's own fonts compiled in (desktop; the web fetches them from this crate's assets).
 embedded-fonts = ["typst-editor-engine/embedded-fonts"]
 # The operating system's installed fonts (desktop).
@@ -23,6 +25,7 @@ universe-packages = ["typst-editor-engine/universe-packages"]
 
 [dependencies]
 typst-editor-engine = { workspace = true }
+typst-editor-fonts = { workspace = true, optional = true }
 typst-editor-model = { workspace = true }
 
 diotypst = { version = "0.11.0", default-features = false, features = ["live"] }
@@ -37,6 +40,7 @@ web-sys = { workspace = true, features = ["Document", "FontFace", "FontFaceSet",
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt", "time"] }
+typst-assets = { version = "=0.15.1", features = ["fonts"] }
 
 [lints]
 workspace = true

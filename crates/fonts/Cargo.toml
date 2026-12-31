@@ -1,0 +1,28 @@
+[package]
+name = "typst-editor-fonts"
+version.workspace = true
+description = "Optional Dioxus font assets, styles and redistribution notices for Typst Editor."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["typst", "editor", "fonts", "dioxus"]
+categories = ["text-editors", "gui"]
+publish.workspace = true
+# Include the verified, Git-ignored font binaries in crates.io releases.
+include = ["/src/**", "/assets/**", "/README.md", "/LICENSE-*"]
+
+[dependencies]
+manganis = "0.7.10"
+
+[dev-dependencies]
+typst-editor-engine = { workspace = true }
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
+
+[package.metadata.release]
+release = true

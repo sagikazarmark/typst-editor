@@ -1,0 +1,9 @@
+# Interface only. The engine requires original, unsplit font containers.
+[output]
+dir = "target/fontsource"
+
+[[fonts]]
+id = "geist"
+version = "5.3.1"
+axis = "wght"
+subsets = ["latin", "latin-ext"]

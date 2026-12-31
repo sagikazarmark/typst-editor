@@ -2,22 +2,22 @@
 
 use typst_editor_engine::FontOptions;
 
-/// On WASM, load required stock assets in order, then optional Noto Emoji.
-/// On native, use [`FontOptions::all_available`]: no fonts without opt-ins.
+/// On WASM with `bundled-fonts`, fetch the stock assets in order, then optional Noto Emoji.
+/// Otherwise use [`FontOptions::all_available`] without fetching any files.
 pub async fn load_fonts() -> Result<FontOptions, String> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", feature = "bundled-fonts"))]
     {
         Ok(FontOptions {
-            files: diotypst::load_browser_fonts(crate::fonts::typst_fonts()).await?,
+            files: diotypst::load_browser_fonts(typst_editor_fonts::typst_fonts()).await?,
             // A failed fallback download shouldn't prevent opening the document:
             // missing glyphs can also be supplied from the diagnostics.
-            fallbacks: diotypst::load_browser_fonts([crate::fonts::EMOJI.to_string()])
+            fallbacks: diotypst::load_browser_fonts([typst_editor_fonts::EMOJI.to_string()])
                 .await
                 .unwrap_or_default(),
             ..Default::default()
         })
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", feature = "bundled-fonts")))]
     {
         Ok(FontOptions::all_available())
     }

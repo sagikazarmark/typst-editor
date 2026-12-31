@@ -40,7 +40,7 @@ jobs:
 
       - &devenv
         name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
         with:
           devenv-version: "2.4.0"
 
@@ -56,21 +56,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - *checkout
-      - &font-cache
-        name: Cache editor fonts
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            crates/dioxus/assets/fonts/*.otf
-            crates/dioxus/assets/fonts/*.ttf
-            crates/dioxus/assets/ui-fonts/*.woff2
-          key: editor-fonts-v1-${{ hashFiles('crates/dioxus/assets/fonts.sha256') }}
+      - *devenv
       - &fonts
         name: Prepare verified editor fonts
-        shell: bash
-        run: bash scripts/refresh-fonts.sh --ensure
-
-      - *devenv
+        run: just fetch-fonts
 
       - &rust-cache
         name: Set up Rust cache
@@ -90,7 +79,7 @@ jobs:
       - &locks
         name: Check lockfiles for unexpected changes
         shell: bash
-        run: git diff --exit-code -- Cargo.lock devenv.lock package-lock.json e2e/package-lock.json
+        run: git diff --exit-code -- Cargo.lock devenv.lock fontsource.lock package-lock.json e2e/package-lock.json
 
   test:
     name: Native tests
@@ -98,9 +87,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - *checkout
-      - *font-cache
-      - *fonts
       - *devenv
+      - *fonts
       - *rust-cache
       - name: Fetch dependencies before the offline font check
         run: cargo fetch --locked
@@ -111,7 +99,7 @@ jobs:
       # dependencies in a combined workspace test.
       - name: Test libraries independently
         run: |
-          for crate in typst-editor-model typst-editor-engine typst-editor-dioxus; do
+          for crate in typst-editor-model typst-editor-engine typst-editor-fonts typst-editor-dioxus; do
             cargo test --locked -p "$crate" --no-default-features --all-targets
           done
           cargo test --locked -p typst-editor-engine --features universe-packages,system-fonts
@@ -129,16 +117,21 @@ jobs:
       TARGET: ${{ matrix.target }}
     steps:
       - *checkout
-      - *font-cache
-      - *fonts
       - *devenv
       - *rust-cache
+      - name: Check the adapter before installing any font assets
+        run: cargo check --locked -p typst-editor-dioxus --target "$TARGET" --no-default-features
+      - *fonts
       - name: Check isolated features and build documentation
         run: |
-          for crate in typst-editor-model typst-editor-engine typst-editor-dioxus; do
+          for crate in typst-editor-model typst-editor-engine typst-editor-fonts typst-editor-dioxus; do
             args=(--locked -p "$crate" --target "$TARGET")
-            cargo check "${args[@]}" --no-default-features
-            if [[ "$crate" != typst-editor-model ]]; then
+            if [[ "$crate" == typst-editor-dioxus ]]; then
+              cargo check "${args[@]}"
+            else
+              cargo check "${args[@]}" --no-default-features
+            fi
+            if [[ "$crate" == typst-editor-engine || "$crate" == typst-editor-dioxus ]]; then
               for feature in embedded-fonts system-fonts universe-packages; do
                 cargo check "${args[@]}" --no-default-features --features "$feature"
               done
@@ -160,7 +153,8 @@ jobs:
           }
           check_absent typst-editor-model 'typst|typst-library|typst-editor-engine|typst-embed|typst-session|typst-pack|typst-package-source|diotypst|dioxus'
           check_absent typst-editor-engine 'typst-editor-model|diotypst|dioxus'
-          check_absent typst-editor-dioxus 'dioxus-web|dioxus-desktop'
+          check_absent typst-editor-fonts 'typst|typst-editor-engine|diotypst|dioxus'
+          check_absent typst-editor-dioxus 'dioxus-web|dioxus-desktop|typst-editor-fonts'
 
   msrv:
     name: Minimum Rust (1.92.0)
@@ -173,8 +167,12 @@ jobs:
       RUSTUP_TOOLCHAIN: "1.92.0"
     steps:
       - *checkout
-      - *font-cache
-      - *fonts
+      - name: Prepare verified editor fonts without Nix
+        run: |
+          curl -fsSL --retry 2 https://github.com/sagikazarmark/fontsource-rs/releases/download/v0.2.0/fontsource_0.2.0_x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/fontsource.tar.gz"
+          echo "5eb49fdca19053c4dbb86b0c44a918740888cb72f95ab15d948f05253b3b0cf6  $RUNNER_TEMP/fontsource.tar.gz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/fontsource.tar.gz" -C "$RUNNER_TEMP" fontsource
+          PATH="$RUNNER_TEMP:$PATH" bash scripts/refresh-fonts.sh --ensure
       - name: Install minimum supported Rust with WebAssembly
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -183,7 +181,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Check each library on Linux and WebAssembly
         run: |
-          for crate in typst-editor-model typst-editor-engine typst-editor-dioxus; do
+          for crate in typst-editor-model typst-editor-engine typst-editor-fonts typst-editor-dioxus; do
             cargo check --locked -p "$crate" --all-features
             cargo check --locked -p "$crate" --all-features --target wasm32-unknown-unknown
           done
@@ -194,9 +192,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - *checkout
-      - *font-cache
-      - *fonts
       - *devenv
+      - *fonts
       - name: Check publishable workspace members and inspect local archives
         run: python3 scripts/release-crates.py package
 
@@ -231,14 +228,13 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
-      - *font-cache
+      - *devenv
       - *fonts
       - name: Restore additional template fonts
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: corpus/data/fonts/*/*.ttf
           key: corpus-fonts-v1-${{ hashFiles('corpus/starters.json', 'corpus/checksums.json') }}
-      - *devenv
       - *rust-cache
 
       - name: Install browser test dependencies

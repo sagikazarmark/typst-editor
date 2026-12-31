@@ -10,8 +10,9 @@ one live project. Bring your own layout, storage and export controls.
 ## Quick start
 
 Use Rust 1.92 or newer and Dioxus CLI 0.7.10. Until the first release,
-place a Rust 2024 binary next to the `typst-editor` checkout. Run
-`just fetch-fonts` from that checkout and add this to your binary's `Cargo.toml`:
+place a Rust 2024 binary next to the `typst-editor` checkout. In that checkout,
+enter `devenv shell` or [prepare the fonts without Nix](https://github.com/sagikazarmark/typst-editor/tree/main/crates/fonts#maintenance-workspace-root).
+Add this to your binary's `Cargo.toml`:
 
 ```toml
 [dependencies]
@@ -70,11 +71,12 @@ Open the printed URL. Change “Hello” in the visual editor and select
 
 ## Feature flags
 
-The adapter forwards three independent engine features. None is enabled
-by default. The web app loads fonts from local assets even without these flags.
+`bundled-fonts` controls the optional `typst-editor-fonts` dependency.
+The other three flags independently select engine features.
 
 | Feature | Default | Description |
 |---|:---:|---|
+| `bundled-fonts` | Yes | Add default editor faces, notice links and browser compiler assets |
 | `embedded-fonts` | | Make stock fonts available to native `load_fonts()` |
 | `system-fonts` | | Discover installed fonts on native platforms |
 | `universe-packages` | | Provide `universe_packages()` for sessions that opt in to downloads |
@@ -95,7 +97,7 @@ and assets.
 Keep a single Dioxus 0.7 resolution (workspace: 0.7.10, `dx` 0.7.10),
 Typkit 0.11 (tested with 0.11.0) and Typst 0.15.1. Web builds pin
 `wasm-bindgen` **0.2.126**; match the CLI if running it separately.
-The three editor crates are versioned together.
+The four editor crates are versioned together.
 
 ## Standalone editing
 
@@ -223,7 +225,7 @@ fn Fields() -> Element {
 
 | Component | Props and behavior |
 |---|---|
-| [`EditorRoot`] | `editor`, `children`, optional `class` (empty by default). Supplies context, CSS, font declarations and notice links. |
+| [`EditorRoot`] | `editor`, `children`, optional `class` (empty by default). Supplies context and CSS; `bundled-fonts` adds font declarations and notice links. |
 | [`Toolbar`] | `children`, optional `class`. Hosts controls and custom actions. |
 | [`FormatBar`] | `history`, `block_style`, `lists`, `link`, `insert`, `image_upload` default true; `page_editing` defaults false and offers an experimental toggle. Controls disable in source mode. Hiding controls does not restrict commands. |
 | [`RichEditor`], [`SourceEditor`], [`ViewSwitch`] | No props. Mount both for switching. Rich is initially active. The switch follows a representable caret; `set_mode` just changes views. |
@@ -299,12 +301,11 @@ not English message text. A glyph fallback does not satisfy an exact font pin.
 ## Fonts and packages
 
 `engine` re-exports `typst-editor-engine`; `typst_session` is the live API.
-The adapter forwards three independent engine features:
 
 * `embedded-fonts` supplies stock fonts on native; `system-fonts` adds
   native system discovery. Native `load_fonts()` chooses enabled sets;
   neither enabled means neither set. `FontOptions::default()` is empty.
-* On WASM `load_fonts()` requests 17 required local faces in order, then
+* On WASM with `bundled-fonts`, `load_fonts()` requests 17 required local faces in order, then
   optional Noto Emoji. A missing required face is an error. Serve `dx` assets
   on the same origin under the configured base path. Web project font aliases
   are scoped to a standalone binding and removed on replacement or drop.
@@ -313,15 +314,57 @@ The adapter forwards three independent engine features:
   supply an `engine::PackageSource`. Native Universe uses cache and Rustls;
   WASM uses browser fetch. Without a source, provide dependencies locally.
 
-**Fonts have separate terms.** Ship the complete
+### Using your own fonts
+
+Disable the default feature to build without the asset package or font setup:
+
+```toml
+typst-editor-dioxus = { path = "../typst-editor/crates/dioxus", default-features = false }
+```
+
+`load_fonts()` now performs no network requests and returns
+`FontOptions::all_available()` (empty with no engine features). Pass your
+own bytes to Typst instead, or attach a driver with its own fonts:
+
+```rust
+use typst_editor_dioxus::{FontOptions, Session};
+
+fn open(text: &str, regular: Vec<u8>) -> Session {
+    let fonts = FontOptions { files: vec![regular], ..Default::default() };
+    Session::from_source(text, fonts)
+}
+```
+
+`EditorRoot` still installs the component stylesheet and supports project
+fonts. It omits bundled `@font-face` rules and notice links. For the editor
+surface, provide your own stylesheet and override the font stacks using
+`EditorRoot { editor, class: "my-editor", ... }`:
+
+```css
+.typst-editor.my-editor {
+  --ui-font: system-ui, sans-serif;
+  --doc-font: "My Serif", var(--project-fonts) Georgia, serif;
+  --mono: ui-monospace, monospace;
+  --math-font: "My Math", serif;
+}
+```
+
+CSS controls the editor surface; compiler font files control layout and PDF
+output. Cargo merges features, so check other dependencies if `bundled-fonts`
+is still enabled.
+
+### Redistribution
+
+**Fonts have separate terms.** When using `bundled-fonts`, ship the complete
 asset directory, including `Font-Licenses.txt`, `NotoEmoji-OFL.txt` when
 distributing Noto, and `NewCM10-Regular.sfd.xz`. Keep notices and clear,
 no-extra-charge access to corresponding source with downloads, including
 desktop embedding. NewCM10-Regular is GPL-3.0-or-later with Font and
 Distribution Exceptions; the latter concerns the unchanged font in a
 GPLv3-compatible program. Review compatibility before distribution. See
-`FONTS.md`, `assets/fonts.sha256` and the notices in the crate for the full
-selection, obligations and build instructions. No build-time asset fetch.
+the [font distribution guide](https://github.com/sagikazarmark/typst-editor/tree/main/crates/fonts)
+for the full selection, obligations and build instructions. Native
+`embedded-fonts` still carries these obligations without `bundled-fonts`.
 
 ## License
 

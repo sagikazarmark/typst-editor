@@ -17,11 +17,9 @@ fn project(text: &str) -> Driver {
 }
 
 fn driver(project: Project) -> Driver {
+    let serif = typst_assets::fonts().next().unwrap();
     let env = RenderEnvironment::builder()
-        .font_set(FontSet::from_font_files([include_bytes!(
-            "../assets/fonts/LibertinusSerif-Regular.otf"
-        )
-        .to_vec()]))
+        .font_set(FontSet::from_font_files([serif.to_vec()]))
         .build()
         .unwrap();
     Driver::new(Session::new(env.world(project).unwrap()))

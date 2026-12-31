@@ -3,8 +3,9 @@
 [CI](../.github/workflows/ci.yaml) runs on pull requests to `main`,
 pushes to `main` and manual dispatch. [Release](../.github/workflows/release.yaml)
 is manual. One reviewed commit, one version and one annotated `vX.Y.Z` tag
-cover `typst-editor-model`, `typst-editor-engine` and `typst-editor-dioxus`.
-Cargo publishes the first two before the component crate.
+cover `typst-editor-model`, `typst-editor-engine`, `typst-editor-fonts`
+and `typst-editor-dioxus`. Cargo publishes the dependencies before the
+component crate, including its optional font package.
 
 ## Repository setup
 
@@ -20,7 +21,7 @@ Cargo publishes the first two before the component crate.
 
 ## Prepare and verify
 
-1. Review the workspace version, both exact sibling versions in the root
+1. Review the workspace version, all exact sibling versions in the root
    `Cargo.toml`, `Cargo.lock` and installation examples together.
    Merge the prepared version and wait for successful **push** CI on `main`.
 2. From a separate clean checkout of that exact commit, in `devenv shell`,
@@ -33,8 +34,8 @@ Cargo publishes the first two before the component crate.
 
    This checks registry availability, runs Cargo's coordinated publication
    dry run and inspects the staged archives. Keep the JSON with the release
-   evidence. It binds the commit and version to all three SHA-256 digests.
-   Cargo marks the Dioxus archive dirty because it includes ignored font
+   evidence. It binds the commit and version to all four SHA-256 digests.
+   Cargo marks the fonts archive dirty because it includes ignored font
    binaries. The release script still requires a clean Git checkout, verifies
    every downloaded font against the tracked manifest and checks the exact
    archive membership and bytes. Use this script rather than publishing by hand.
@@ -48,12 +49,14 @@ Cargo publishes the first two before the component crate.
 Dispatch on the same commit with the same version and independent JSON.
 Choose `publish` for existing names, including names reserved with `0.0.0`.
 Configure the trusted publisher below before running this mode. `bootstrap`
-is only for new crate names.
+is only for new crate names. If the other names are reserved, reserve
+`typst-editor-fonts` and configure its trusted publisher before a coordinated
+`publish`; the workflow does not mix new and existing names.
 Compare the verified summary with the saved record before approving `crates`.
 After upload, the workflow checks the index and downloaded archives against
 the record before tagging and creating the GitHub release.
 
-After the first release, confirm all three owners and docs.rs builds, revoke
+After the first release, confirm all four crates' owners and docs.rs builds, revoke
 the temporary token and delete the secret. For each crate, configure a
 [trusted publisher](https://crates.io/docs/trusted-publishing) for
 `sagikazarmark/typst-editor`, workflow `release.yaml`, environment `crates`.

@@ -2,7 +2,7 @@ Editor fonts — distributed separately from the Rust code
 
 These are unmodified files. Below, files/fonts refers to the stock files
 from typst-assets 0.15.1. The web Noto Emoji 3.002 fallback has its own
-NotoEmoji-OFL.txt. Geist 1.800 is supplied as Google Fonts' Latin and
+NotoEmoji-OFL.txt. Geist 1.800 is supplied as Fontsource's Latin and
 Latin Extended variable WOFF2 files.
 
 New Computer Modern 8.1.1, Antonis Tsolomitis, 2019-2026
@@ -27,11 +27,11 @@ Open($1)
 Generate($1:r + ".otf")
 
 Geist:
-Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font) Geist-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-https://openfontlicense.org
+http://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------

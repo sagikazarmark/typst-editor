@@ -16,12 +16,13 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "sagikazarmark/typst-editor"
-LIBS = {f"typst-editor-{part}": Path("crates", part) for part in ("model", "engine", "dioxus")}
+LIBS = {f"typst-editor-{part}": Path("crates", part) for part in ("model", "engine", "fonts", "dioxus")}
 COMPONENTS = "typst-editor-dioxus"
+FONTS = "typst-editor-fonts"
 
 
 def verified_font_binaries():
-    assets = LIBS[COMPONENTS] / "assets"
+    assets = LIBS[FONTS] / "assets"
     binaries = []
     for line in (assets / "fonts.sha256").read_text().splitlines():
         sha, filename = line.split()
@@ -73,7 +74,7 @@ def inspect(archive, name, version, sha):
     prefix = f"{name}-{version}/"
     tracked = output("git", "ls-files", "--", path).splitlines()
     files = {str(Path(f).relative_to(path)): Path(f) for f in tracked}
-    if name == COMPONENTS:
+    if name == FONTS:
         files.update({str(f.relative_to(path)): f for f in verified_font_binaries()})
     files["Cargo.toml.orig"] = files.pop("Cargo.toml")
     generated = {"Cargo.lock", "Cargo.toml", ".cargo_vcs_info.json"}
@@ -88,7 +89,7 @@ def inspect(archive, name, version, sha):
 
         vcs = json.loads(read(".cargo_vcs_info.json"))
         require(vcs["path_in_vcs"] == str(path) and vcs["git"]["sha1"] == sha
-                and (name == COMPONENTS or not vcs["git"].get("dirty")), f"Wrong VCS source: {name}")
+                and (name == FONTS or not vcs["git"].get("dirty")), f"Wrong VCS source: {name}")
         for member, source in files.items():
             require(read(member) == source.read_bytes(), f"Modified archive member: {source}")
         manifest = tomllib.loads(read("Cargo.toml").decode())
@@ -99,6 +100,9 @@ def inspect(archive, name, version, sha):
                 dep = manifest["dependencies"][sibling]
                 require(dep["version"] == f"={version}" and "path" not in dep and "git" not in dep,
                         f"Expected registry dependency {sibling} ={version}")
+            require(manifest["dependencies"][FONTS].get("optional") is True,
+                    "The component crate must allow opting out of bundled fonts")
+        if name == FONTS:
             run("bash", "scripts/check-fonts.sh", archive)
     return hashlib.sha256(archive.read_bytes()).hexdigest()
 
@@ -139,7 +143,7 @@ def lookup(name, version, tmp):
 
 
 def pending(tmp, version, sha, approved, mode):
-    # A failed registry endpoint must never look like three free names.
+    # A failed registry endpoint must never look like free names.
     require(lookup("typst-session", "0.11.0", tmp) not in ("new", "missing"),
             "Registry control lookup failed")
     missing = []
@@ -179,7 +183,7 @@ def main():
         require(data == {"sha": sha, "version": version, "crates": approved}
                 and approved.keys() == LIBS.keys()
                 and all(re.fullmatch("[0-9a-f]{64}", v) for v in approved.values()),
-                "Expected the three verified archive digests at this commit and version")
+                "Expected all verified archive digests at this commit and version")
     if args.action in ("publish", "check") or mode in ("bootstrap", "publish"):
         require(approved, "Missing pre-upload release record")
     if args.action == "publish":
@@ -197,7 +201,7 @@ def main():
 
         digests = approved.copy()
         flags = ["--locked", "--registry", "crates-io"]
-        if COMPONENTS in names:
+        if FONTS in names:
             flags.append("--allow-dirty")
         for name in names:
             flags.extend(["-p", name])

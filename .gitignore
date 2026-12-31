@@ -8,7 +8,7 @@ node_modules/
 /devenv.local.nix
 .direnv
 /public/fonts
-/crates/dioxus/assets/fonts/*.otf
-/crates/dioxus/assets/fonts/*.ttf
-/crates/dioxus/assets/ui-fonts/*.woff2
+/crates/fonts/assets/fonts/*.otf
+/crates/fonts/assets/fonts/*.ttf
+/crates/fonts/assets/ui-fonts/*.woff2
 e2e/test-results/
