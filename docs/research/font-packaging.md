@@ -66,10 +66,10 @@ Wasm or deployed assets; measure those separately.
    checks membership; `just fonts` estimates compressed size. The measurement
    above skipped the unpacked build. For release, use the [clean-checkout
    verification workflow](../releasing.md#prepare-and-verify): it runs
-   `cargo publish --dry-run` and checks staged archives against reviewed files.
-   Cargo treats explicitly included but untracked assets as dirty. The
-   [release script](../../scripts/release-crates.py) checks Git status and
-   pinned bytes before using `--allow-dirty`; the flag alone skips that safeguard.
+   `cargo publish --dry-run` and checks the staged fonts archive against the
+   pinned files. Cargo treats explicitly included but untracked assets as dirty,
+   so the workflow verifies the fonts and Git status before using `--allow-dirty`.
+   [CI](../../scripts/check-packages.py) checks all four archives against the checkout.
 
 ## Redistribution requirements
 

@@ -195,7 +195,7 @@ jobs:
       - *devenv
       - *fonts
       - name: Check publishable workspace members and inspect local archives
-        run: python3 scripts/release-crates.py package
+        run: python3 scripts/check-packages.py
 
   audit:
     name: Audit
