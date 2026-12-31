@@ -6845,7 +6845,7 @@ dependencies = [
 
 [[package]]
 name = "typst-editor-dioxus"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "diotypst",
  "dioxus",
@@ -6863,7 +6863,7 @@ dependencies = [
 
 [[package]]
 name = "typst-editor-engine"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "futures-channel",
@@ -6891,7 +6891,7 @@ dependencies = [
 
 [[package]]
 name = "typst-editor-fonts"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "manganis",
  "typst-editor-engine",
@@ -6899,7 +6899,7 @@ dependencies = [
 
 [[package]]
 name = "typst-editor-model"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "thiserror 2.0.27",
  "time",
