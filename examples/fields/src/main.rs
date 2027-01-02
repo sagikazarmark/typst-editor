@@ -64,6 +64,7 @@ fn App() -> Element {
     let (label, editor) = fields[shown()];
 
     rsx! {
+        document::Title { "Talk proposal · Typst fields" }
         document::Stylesheet { href: CSS }
         if let Some((_, driver)) = submitted() && review() {
             Review { driver, close: move |_| review.set(false) }

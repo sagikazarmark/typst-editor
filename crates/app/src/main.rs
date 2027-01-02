@@ -415,6 +415,7 @@ fn App() -> Element {
 
     let preview = (shell.preview)();
     rsx! {
+        document::Title { "Typst Editor" }
         EditorRoot { editor, class: "app",
             // After the editor's stylesheet: the app's rules win ties.
             document::Stylesheet { href: CSS }

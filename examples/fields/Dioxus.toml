@@ -1,6 +1,0 @@
-[application]
-name = "typst-editor-example-fields"
-default_platform = "web"
-
-[web.app]
-title = "Talk proposal · Typst fields"
