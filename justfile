@@ -19,18 +19,23 @@ refresh-fonts:
     bash scripts/refresh-fonts.sh
 
 # Run the web app with hot reload.
-serve: fetch-fonts
-    dx serve -p typst-editor
+[positional-arguments]
+serve *args: fetch-fonts
+    dx serve --locked -p typst-editor --platform web --interactive false --open false "$@"
 
 # Run the desktop app with hot reload.
 serve-desktop: fetch-fonts
     dx serve -p typst-editor --platform desktop
 
 # Release web bundle in target/dx/typst-editor/release/web/public.
-build: fetch-fonts
+build:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=$(devenv build --no-tui outputs.web | jq -er '."outputs.web"')
     rm -rf {{web}}
-    dx build --locked -p typst-editor --platform web --release --debug-symbols false
-    cp _headers {{web}}/
+    mkdir -p "$(dirname {{web}})"
+    cp -R "$out/public" {{web}}
+    chmod -R u+w {{web}}
 
 [private]
 worker-tools:
@@ -42,20 +47,11 @@ worker *args:
     @test -s {{web}}/index.html || { echo "Run just build first" >&2; exit 1; }
     ./node_modules/.bin/wrangler dev --experimental-new-config --local --ip 127.0.0.1 --show-interactive-dev-session=false "$@"
 
-# Package only the static assets emitted by the editor build.
-[arg("target", pattern="production|preview")]
-package-worker target="production": worker-tools
-    @test -s {{web}}/index.html
-    @if find {{web}} -type f -size +26214400c -print | grep .; then echo "Worker asset exceeds 25 MiB" >&2; exit 1; fi
-    CLOUDFLARE_PREVIEW_BUILD={{ if target == "preview" { "true" } else { "false" } }} ./node_modules/.bin/cf-wrangler build
-    diff -qr {{web}} .cloudflare/output/v1/workers/default/assets
-
-# Validate a production build without uploading anything.
-dry-run: build check-worker
-
-# Validate the existing release bundle (also used by CI).
-check-worker: package-worker
-    ./node_modules/.bin/cf deploy --prebuilt --dry-run
+# Test the downloaded bundle in one engine without rebuilding or repacking it.
+[arg("engine", pattern="chromium|firefox|webkit")]
+browser-check engine:
+    cd e2e && ./with-mesa-egl.sh node rich.mjs {{engine}}
+    cd e2e && ./with-mesa-egl.sh npx --offline playwright test -c interactions.config.mjs --project={{engine}}
 
 # Run the Chromium application suite against a local Worker.
 worker-test:
@@ -70,12 +66,12 @@ worker-test:
     node app.mjs http://127.0.0.1:8787
 
 # Build and deploy to workers.dev using the current Cloudflare account.
-deploy: build package-worker
-    ./node_modules/.bin/cf deploy --prebuilt
+deploy: build worker-tools
+    ./node_modules/.bin/cf deploy
 
 [arg("pull_request", pattern="[0-9]+")]
-preview pull_request: build (package-worker "preview")
-    ./node_modules/.bin/cf previews deploy --prebuilt --preview-name="pr-{{ pull_request }}"
+preview pull_request: build worker-tools
+    ./node_modules/.bin/cf previews deploy --preview-name="pr-{{ pull_request }}"
 
 # Run the two-field example (typst-editor-dioxus embedded in a form) with hot reload.
 serve-fields: fetch-fonts
@@ -148,3 +144,26 @@ test-interactions: starters build
 # Native per-keystroke benchmark of the engine.
 bench:
     cargo run --locked --release -p typst-editor-engine --example bench
+
+# Local library and application checks. Use just e2e for browser tests.
+ci: check-workflows fmt clippy test doc audit deny build
+
+# Validate GitHub Actions workflows.
+check-workflows:
+    actionlint .github/workflows/*.yaml
+
+# Test with a temporary devenv process manager, or reuse the running stack.
+e2e-lightpanda:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! devenv processes list >/dev/null 2>&1; then
+        devenv up -d web:serve lightpanda
+        trap 'devenv down' EXIT
+    fi
+    devenv processes wait --timeout 600
+    devenv shell -- just smoke-browser
+
+# Run inside the development shell with the app and Lightpanda running.
+smoke-browser:
+    test -f e2e/node_modules/@playwright/test/package.json || npm ci --prefix e2e --ignore-scripts --no-audit --no-fund
+    node e2e/lightpanda.mjs

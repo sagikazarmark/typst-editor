@@ -1,0 +1,56 @@
+name: Artifacts
+
+on:
+  workflow_call:
+    inputs:
+      release_sha:
+        type: string
+    outputs:
+      web_artifact_id:
+        description: Uploaded web artifact ID
+        value: ${{ jobs.web.outputs.web_artifact_id }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: devenv shell -- bash -eo pipefail {0}
+
+env:
+  CARGO_BUILD_JOBS: "2"
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+jobs:
+  web:
+    name: Web
+    runs-on: ubuntu-24.04
+
+    outputs:
+      web_artifact_id: ${{ steps.upload.outputs.artifact-id }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up devenv
+        uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
+        with:
+          devenv-version: "2.4.0"
+
+      - name: Bundle web app
+        run: just build
+
+      - name: Upload web bundle
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: target/dx/typst-editor/release/web/public
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

@@ -18,6 +18,7 @@ updates:
       - dependency-name: "@playwright/test"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
+      cloudflare: {patterns: ["cf", "wrangler"]}
       npm: {patterns: ["*"]}
   - package-ecosystem: github-actions
     directory: /
