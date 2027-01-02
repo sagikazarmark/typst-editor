@@ -9,7 +9,7 @@ publish = false
 
 [features]
 default = ["web"]
-web = ["dioxus/web", "dioxus/launch"]
+web = ["dioxus/web", "dioxus/launch", "typst-editor-dioxus/static-css"]
 desktop = [
     "dioxus/desktop",
     "dioxus/launch",

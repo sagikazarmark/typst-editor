@@ -36,8 +36,9 @@ html, body { margin: 0; height: 100%; }
 .splitter { flex: none; width: 6px; margin: 0 -3px; z-index: 2; cursor: col-resize; position: relative; }
 .splitter:hover, .splitter.on, .splitter:focus-visible { background: var(--selection); }
 
-.save-menu { min-width: 15rem; }
-.help-menu { right: 0; left: auto; width: 22rem; }
+/* The app and editor stylesheets can appear in either order in the static head. */
+.app .save-menu { min-width: 15rem; }
+.app .help-menu { right: 0; left: auto; width: 22rem; }
 .help-text { margin: 0 .2rem .6rem; color: var(--ink-2); }
 .shortcuts { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: 0 .2rem; }
 .shortcuts dt, .shortcuts dd { margin: 0; }
@@ -77,7 +78,22 @@ html, body { margin: 0; height: 100%; }
 .preview { position: relative; flex: 1; display: flex; min-width: 0; }
 .preview .pages { padding-bottom: 5rem; }
 .preview .page .marker { scroll-margin-bottom: 5rem; }
-.toolbar.preview-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; flex-wrap: nowrap; gap: .15rem;
+.app .toolbar.preview-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; flex-wrap: nowrap; gap: .15rem;
   padding: .3rem .4rem; border: 0; border-radius: var(--radius-lg); background: var(--p-paper); box-shadow: var(--popover-shadow); }
-.toolbar.preview-bar .sep { margin: 0 .2rem; }
+.app .toolbar.preview-bar .sep { margin: 0 .2rem; }
 .toolbar.preview-bar button.layout-status { margin-left: 0; }
+
+#splash {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: #f2f2f5;
+  color: #555664;
+  font: 14px system-ui, sans-serif;
+}
+
+#main:not(:empty) + #splash { display: none; }
