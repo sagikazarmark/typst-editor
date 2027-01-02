@@ -64,8 +64,8 @@ Wasm or deployed assets; measure those separately.
    [docs.rs blocks network access](https://docs.rs/about/builds#hitting-resource-limits).
 2. [`cargo package --list`](https://doc.rust-lang.org/cargo/commands/cargo-package.html)
    checks membership; `just fonts` estimates compressed size. The measurement
-   above skipped the unpacked build. For release, use the [clean-checkout
-   verification workflow](../releasing.md#prepare-and-verify): it runs
+   above skipped the unpacked build. The [release workflow](../../.github/workflows/release.yaml)
+   starts from a clean checkout, runs
    `cargo publish --dry-run` and checks the staged fonts archive against the
    pinned files. Cargo treats explicitly included but untracked assets as dirty,
    so the workflow verifies the fonts and Git status before using `--allow-dirty`.

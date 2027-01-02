@@ -60,14 +60,14 @@ jobs:
     permissions:
       contents: write
 
-    outputs:
-      sha: ${{ steps.bump.outputs.sha }}
-
     env:
       VERSION: ${{ needs.version.outputs.version }}
       CARGO_BUILD_JOBS: "3"
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_INCREMENTAL: "0"
+
+    outputs:
+      sha: ${{ steps.bump.outputs.sha }}
 
     steps:
       - name: Checkout repository
@@ -82,14 +82,15 @@ jobs:
         with:
           devenv-version: "2.4.0"
 
-      - name: Configure git
+      - &configure-git
+        name: Configure git
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
       - name: Bump Cargo version
         id: bump
-        shell: devenv shell -- bash -e {0}
+        shell: devenv shell -- bash -eo pipefail {0}
         run: |
           cargo release version --workspace --execute --no-confirm "$VERSION"
           if ! git diff --quiet; then
@@ -99,30 +100,76 @@ jobs:
 
       - &fonts
         name: Prepare verified editor fonts
-        shell: devenv shell -- bash -e {0}
+        shell: devenv shell -- bash -eo pipefail {0}
         run: |
           just fetch-fonts
           test -z "$(git status --porcelain)"
 
       - name: Verify all public crates
-        shell: devenv shell -- bash -e {0}
+        shell: devenv shell -- bash -eo pipefail {0}
         run: |
           cargo publish --dry-run --workspace --locked --allow-dirty
           just fonts "target/package/tmp-crate/typst-editor-fonts-$VERSION.crate"
 
-      - name: Tag and push the release
-        shell: devenv shell -- bash -e {0}
+      - name: Push the version commit
+        if: steps.bump.outputs.sha != github.sha
+        shell: devenv shell -- bash -eo pipefail {0}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          git config credential.helper '!gh auth git-credential'
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
+        run: cargo release push --workspace --no-tag --execute --no-confirm
 
-          cargo release tag --workspace --execute --no-confirm
-          cargo release push --workspace --execute --no-confirm
+  artifacts:
+    name: Artifacts
+    needs: prepare
+    uses: ./.github/workflows/artifacts.yaml
+    with:
+      release_sha: ${{ needs.prepare.outputs.sha }}
+
+  tag:
+    name: Tag release
+    needs: [version, prepare, artifacts]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout verified commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - *setup-devenv
+      - *configure-git
+
+      - name: Create the release tag
+        shell: devenv shell -- bash -eo pipefail {0}
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          if ! git show-ref --verify --quiet "refs/tags/$TAG"; then
+            cargo release tag --workspace --allow-branch HEAD --execute --no-confirm
+          fi
+
+      - name: Push the release tag
+        shell: bash
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git cat-file -t "refs/tags/$TAG")" = tag
+          test "$(git rev-parse "refs/tags/$TAG^{}")" = "$(git rev-parse HEAD)"
+          git -c credential.helper='!gh auth git-credential' push origin "refs/tags/$TAG"
+          git fetch origin "refs/tags/$TAG"
+          test "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse "refs/tags/$TAG")"
+          test "$(git rev-parse 'FETCH_HEAD^{}')" = "$(git rev-parse HEAD)"
 
   publish:
     name: Publish crates
-    needs: [version, prepare]
+    needs: [version, prepare, tag]
     runs-on: ubuntu-latest
     environment: crates
     permissions:
@@ -146,7 +193,7 @@ jobs:
       - name: Publish engine
         uses: sagikazarmark/actions/cargo-publish@6d191e1739d38281bacf368eb8ebae1664681b22 # v0.2.0
         with:
-          shell: devenv shell -- bash -e {0}
+          shell: devenv shell -- bash -eo pipefail {0}
           working-directory: crates/engine
           version: ${{ needs.version.outputs.version }}
           token: ${{ steps.auth.outputs.token }}
@@ -167,7 +214,7 @@ jobs:
       - name: Publish crates
         uses: sagikazarmark/actions/cargo-publish@6d191e1739d38281bacf368eb8ebae1664681b22 # v0.2.0
         with:
-          shell: devenv shell -- bash -e {0}
+          shell: devenv shell -- bash -eo pipefail {0}
           workspace: true
           version: ${{ needs.version.outputs.version }}
           token: ${{ steps.auth.outputs.token }}
@@ -186,3 +233,17 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: gh release create "$TAG" --verify-tag --generate-notes --prerelease="$PRERELEASE"
+
+  deploy:
+    name: Deploy stable release
+    needs: [version, prepare, artifacts, release]
+    if: needs.version.outputs.prerelease == 'false' && github.repository == 'sagikazarmark/typst-editor'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yaml
+    with:
+      target: production
+      web_artifact_id: ${{ needs.artifacts.outputs.web_artifact_id }}
+      sha: ${{ needs.prepare.outputs.sha }}
+      tag: ${{ needs.version.outputs.tag }}

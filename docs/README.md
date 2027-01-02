@@ -10,7 +10,7 @@
 | Distribute fonts and notices | [Font distribution](../crates/fonts/README.md) |
 | Exercise real templates | [Testing](testing/README.md) |
 | Deploy the editor | [Cloudflare Workers](deployment.md) |
-| Publish the libraries | [Releasing](releasing.md) |
+| Publish the libraries | [Release workflow](../.github/workflows/release.yaml) |
 
 ## Working in the checkout
 

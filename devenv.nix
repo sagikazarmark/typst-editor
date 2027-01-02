@@ -1,17 +1,21 @@
-{ pkgs, lib, inputs, ... }:
+{ config, pkgs, lib, inputs, ... }:
 
 {
-  # Required by arborium (the syntax highlighter behind dioxus-code) when it
-  # compiles its tree-sitter grammars for wasm32.
-  env.CC_wasm32_unknown_unknown = "${pkgs.llvmPackages.clang-unwrapped}/bin/clang";
-  env.CF_SEND_TELEMETRY = "false";
-  env.WRANGLER_SEND_METRICS = "false";
+  cachix.pull = [ "sagikazarmark-ci" ];
 
-  # Stage the same inputs as the standalone CLI path, using fixed-output
-  # downloads. The editor still verifies the final files against fonts.sha256.
-  env.TYPST_EDITOR_FONT_INPUTS = import ./scripts/font-inputs.nix {
-    inherit pkgs;
-    inherit (inputs.fontsource.lib) fetchFonts;
+  env = {
+    PLAYWRIGHT_BASE_URL = "http://127.0.0.1:${toString config.processes."web:serve".ports.http.value}";
+    # Required by arborium (the syntax highlighter behind dioxus-code) when it
+    # compiles its tree-sitter grammars for wasm32.
+    CC_wasm32_unknown_unknown = "${pkgs.llvmPackages.clang-unwrapped}/bin/clang";
+    CF_SEND_TELEMETRY = "false";
+    WRANGLER_SEND_METRICS = "false";
+    # Stage the same inputs as the standalone CLI path, using fixed-output
+    # downloads. The editor still verifies the final files against fonts.sha256.
+    TYPST_EDITOR_FONT_INPUTS = import ./scripts/font-inputs.nix {
+      inherit pkgs;
+      inherit (inputs.fontsource.lib) fetchFonts;
+    };
   };
 
   packages = with pkgs; [
@@ -39,6 +43,31 @@
     xdotool
   ];
 
+  browsers = {
+    lightpanda = {
+      enable = true;
+      serve.enable = true;
+      serve.protocols = [ "cdp" ];
+    };
+
+    playwright = {
+      enable = true;
+      packageLock = ./e2e/package-lock.json;
+      browsers = [ "chromium-headless-shell" "firefox" "webkit" ];
+    };
+  };
+
+  processes."web:serve" = {
+    ports.http.allocate = 8080;
+    exec = "just serve --port ${toString config.processes."web:serve".ports.http.value}";
+  };
+
+  processes."web:worker" = {
+    ports.http.allocate = 8787;
+    exec = "just worker --port ${toString config.processes."web:worker".ports.http.value}";
+    start.enable = false;
+  };
+
   enterShell = ''
     # CI runs setup explicitly in jobs that build the editor.
     if [ -z "''${CI:-}" ]; then
@@ -50,13 +79,6 @@
     export XDG_DATA_DIRS="${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
     export GIO_MODULE_DIR="${pkgs.glib-networking}/lib/gio/modules/"
   '';
-
-  # Browser checks use the Playwright version pinned in e2e/package-lock.json.
-  browsers.playwright = {
-    enable = true;
-    packageLock = ./e2e/package-lock.json;
-    browsers = [ "chromium-headless-shell" "firefox" "webkit" ];
-  };
 
   # `dx`, wasm-bindgen and wasm-opt at the versions Cargo.lock pins.
   dioxus = {
@@ -77,4 +99,6 @@
       npm.enable = true;
     };
   };
+
+  outputs.web = import ./web.nix { inherit config pkgs; };
 }
