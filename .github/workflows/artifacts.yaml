@@ -1,4 +1,4 @@
-name: Editor artifacts
+name: Artifacts
 
 on:
   workflow_call:
@@ -24,13 +24,14 @@ env:
 
 jobs:
   web:
+    name: Web
     runs-on: ubuntu-24.04
 
     outputs:
       web_artifact_id: ${{ steps.upload.outputs.artifact-id }}
 
     steps:
-      - name: Checkout candidate
+      - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.release_sha || github.sha }}
@@ -41,7 +42,7 @@ jobs:
         with:
           devenv-version: "2.4.0"
 
-      - name: Build editor with Nix
+      - name: Bundle web app
         run: just build
 
       - name: Upload web bundle

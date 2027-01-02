@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: ${{ inputs.target }}
+    name: Cloudflare
     runs-on: ubuntu-latest
     if: >-
       github.repository == 'sagikazarmark/typst-editor' &&

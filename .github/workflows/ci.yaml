@@ -53,7 +53,7 @@ jobs:
       - name: Check formatting
         run: just fmt
 
-      - name: Lint GitHub Actions workflows
+      - name: Lint workflows
         run: just check-workflows
 
   clippy:
@@ -86,7 +86,7 @@ jobs:
         run: git diff --exit-code -- Cargo.lock devenv.lock fontsource.lock package-lock.json e2e/package-lock.json
 
   test:
-    name: Native tests
+    name: Tests
     runs-on: ubuntu-24.04
     steps:
       - *checkout
@@ -95,7 +95,7 @@ jobs:
       - *rust-cache
       - name: Fetch dependencies before the offline font check
         run: cargo fetch --locked
-      - name: Test libraries and application
+      - name: Run tests
         run: just test
 
       # The application enables Universe packages, which can hide missing
@@ -159,7 +159,7 @@ jobs:
           check_absent typst-editor-dioxus 'dioxus-web|dioxus-desktop|typst-editor-fonts'
 
   msrv:
-    name: Minimum Rust (1.92.0)
+    name: MSRV
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -176,7 +176,8 @@ jobs:
           PATH="$RUNNER_TEMP:$PATH" bash scripts/refresh-fonts.sh --ensure
       - name: Install minimum supported Rust with WebAssembly
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-bin: false
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -188,7 +189,7 @@ jobs:
           done
 
   package:
-    name: Package contents and fonts
+    name: Package
     runs-on: ubuntu-24.04
     steps:
       - *checkout
@@ -203,7 +204,7 @@ jobs:
     steps:
       - *checkout
       - *devenv
-      - name: Audit Cargo.lock against RustSec
+      - name: Audit dependencies
         run: just audit
 
   deny:
@@ -212,10 +213,11 @@ jobs:
     steps:
       - *checkout
       - *devenv
-      - name: Check dependency licenses, sources, bans and advisories
+      - name: Check dependencies
         run: just deny
 
   artifacts:
+    name: Artifacts
     uses: ./.github/workflows/artifacts.yaml
 
   starters:
@@ -272,7 +274,7 @@ jobs:
           cache-bin: false
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Download editor assets
+      - name: Download web bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.artifacts.outputs.web_artifact_id }}
@@ -301,7 +303,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: just browser-check ${{ matrix.browser }}
 
-      - name: Keep browser evidence on failure
+      - name: Upload browser evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -311,7 +313,7 @@ jobs:
           if-no-files-found: warn
 
   deploy:
-    name: Deploy
+    name: Deploy preview
     needs: artifacts
     if: >-
       github.repository == 'sagikazarmark/typst-editor' &&

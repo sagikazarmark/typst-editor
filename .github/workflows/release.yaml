@@ -235,7 +235,7 @@ jobs:
         run: gh release create "$TAG" --verify-tag --generate-notes --prerelease="$PRERELEASE"
 
   deploy:
-    name: Deploy stable release
+    name: Deploy production
     needs: [version, prepare, artifacts, release]
     if: needs.version.outputs.prerelease == 'false' && github.repository == 'sagikazarmark/typst-editor'
     permissions:
