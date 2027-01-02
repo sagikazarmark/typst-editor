@@ -18,7 +18,11 @@ use typst_editor_dioxus::{
     ViewSwitch, ZoomControls, icons, load_fonts, sleep, use_editor_with_ids,
 };
 
-const CSS: Asset = asset!("/assets/app.css");
+#[used]
+static STYLE: Asset = asset!(
+    "/assets/style.css",
+    AssetOptions::css().with_static_head(true)
+);
 
 /// The app's own popovers.
 const SAVE: Popover = Popover::Other("save");
@@ -416,8 +420,9 @@ fn App() -> Element {
     let preview = (shell.preview)();
     rsx! {
         EditorRoot { editor, class: "app",
-            // After the editor's stylesheet: the app's rules win ties.
-            document::Stylesheet { href: CSS }
+            if cfg!(feature = "desktop") {
+                document::Stylesheet { href: STYLE }
+            }
             Toolbar {}
             Notices {}
             if !editor.is_open() {

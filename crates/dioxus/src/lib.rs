@@ -34,7 +34,12 @@ pub use crate::view::{
     ToolbarProps, ViewSwitch, ZoomControls,
 };
 
-const CSS: Asset = asset!("/assets/typst-editor.css");
+const STATIC_CSS: bool = cfg!(all(feature = "static-css", target_arch = "wasm32"));
+#[used]
+static CSS: Asset = asset!(
+    "/assets/typst-editor.css",
+    AssetOptions::css().with_static_head(STATIC_CSS)
+);
 
 /// One open Typst project and the state of the components that show it. Every field is a
 /// `Copy` handle scoped to the component that called [`use_editor`]. Copies do
@@ -391,7 +396,9 @@ pub fn EditorRoot(
     #[cfg(not(target_arch = "wasm32"))]
     let style = None::<String>;
     rsx! {
-        document::Stylesheet { href: CSS }
+        if !STATIC_CSS {
+            document::Stylesheet { href: CSS }
+        }
         {font_assets}
         div { class: "typst-editor {class}", "data-editor": "{editor.prefix.peek()}", style, {children} }
     }

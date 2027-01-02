@@ -241,6 +241,10 @@ generates unique prefixes; `use_editor_with_ids` takes a stable, CSS-safe
 prefix. Use `editor.id("rich")`, `id("source")` and `id("pages")` for the
 main elements. Internal markup, other selectors and JS messages are private.
 
+For web apps built with `dx`, enable `typst-editor-dioxus/static-css` in
+the app's `web` feature to link the component stylesheet in the initial
+HTML. Desktop and other hosts keep the runtime stylesheet.
+
 The browser owns the composing rich line until the IME finishes. Let the
 bridge handle input, clipboard and selection; avoid remounting, replacing
 content or forcing focus during composition. `focus()` requests rich focus

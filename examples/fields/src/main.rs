@@ -13,7 +13,11 @@ use typst_editor_dioxus::{
     Status, Toolbar, ViewSwitch, ZoomControls, load_fonts, typst_session, use_editor,
 };
 
-const CSS: Asset = asset!("/assets/fields.css");
+#[used]
+static STYLE: Asset = asset!(
+    "/assets/style.css",
+    AssetOptions::css().with_static_head(true)
+);
 
 const ABSTRACT: &str = "Typst lays documents out *as you type*. This talk shows how.";
 const OUTLINE: &str =
@@ -64,7 +68,9 @@ fn App() -> Element {
     let (label, editor) = fields[shown()];
 
     rsx! {
-        document::Stylesheet { href: CSS }
+        if cfg!(feature = "desktop") {
+            document::Stylesheet { href: STYLE }
+        }
         if let Some((_, driver)) = submitted() && review() {
             Review { driver, close: move |_| review.set(false) }
         }

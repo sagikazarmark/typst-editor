@@ -13,6 +13,8 @@ include = ["/src/**", "/tests/**", "/assets/typst-editor.css", "/README.md", "/L
 
 [features]
 default = ["bundled-fonts"]
+# Hosts built by dx can include the editor CSS before the first web render.
+static-css = []
 # Editor styles and web compiler assets, independent of native font sources.
 bundled-fonts = ["dep:typst-editor-fonts"]
 # Typst's own fonts compiled in (desktop; the web fetches them from this crate's assets).

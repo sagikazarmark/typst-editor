@@ -36,3 +36,15 @@ h2, .plain span { display: block; margin: 0 0 .35rem; font-size: .9rem; font-wei
   overflow: hidden; background: var(--ground); background-image: var(--ground-texture); }
 .preview-of { font-weight: 600; }
 .preview-bar .spacer { flex: 1; }
+
+#splash {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+#main:not(:empty) + #splash { display: none; }
